@@ -18,7 +18,8 @@
         onEdit = null,
         tree = false,
         treeKey = null,
-        filterRelations = {}
+        filterRelations = {},
+        showPageSizeSelector
     } = $props();
 
     let data = $state([]);
@@ -29,7 +30,19 @@
     let left = 3;
 
     // Quantidade de registros por página
-    let pageSize = $derived(Number(initPagination) || 5);
+    // let pageSize = $derived(Number(initPagination) || 5);
+    
+    
+    // Quantidade de registros por página
+    let pageSize = $state(Number(initPagination) || 5);
+
+    // Controla a exibição de todos os registros
+    let showAll = $state(false);
+
+    // Quantidade efetiva de registros por página
+    let effectivePageSize = $derived(
+        showAll ? Math.max(filteredData.length, 1) : pageSize
+    );
 
     // Busca os dados da API
     // async function getData() {
@@ -198,9 +211,19 @@
     });
 
     // Dados da página atual
+    // let currentPageData = $derived.by(() => {
+    //     const start = (currentPage - 1) * pageSize;
+    //     const end = start + pageSize;
+
+    //     return filteredData.slice(start, end);
+    // });
     let currentPageData = $derived.by(() => {
-        const start = (currentPage - 1) * pageSize;
-        const end = start + pageSize;
+        if (showAll) {
+            return filteredData;
+        }
+
+        const start = (currentPage - 1) * effectivePageSize;
+        const end = start + effectivePageSize;
 
         return filteredData.slice(start, end);
     });
@@ -250,17 +273,47 @@
     };
 
     // Paginação
+    // function setPage(ev) {
+    //     if (ev?.value !== undefined) {
+    //         currentPage = Number(ev.value);
+    //     } else if (ev?.from !== undefined) {
+    //         currentPage = Math.floor(ev.from / pageSize) + 1;
+    //     }
+    // }
     function setPage(ev) {
         if (ev?.value !== undefined) {
             currentPage = Number(ev.value);
-        } else if (ev?.from !== undefined) {
-            currentPage = Math.floor(ev.from / pageSize) + 1;
         }
     }
 
+    function handlePageSizeChange(event) {
+        const value = event.currentTarget.value;
+
+        showAll = value === 'all';
+
+        if (!showAll) {
+            pageSize = Number(value) || 5;
+        }
+
+        currentPage = 1;
+    }
+
     // Garante que a página atual continue válida
+    // $effect(() => {
+    //     const totalPages = Math.ceil(filteredData.length / pageSize);
+
+    //     if (currentPage > totalPages && totalPages > 0) {
+    //         currentPage = totalPages;
+    //     }
+
+    //     if (totalPages === 0) {
+    //         currentPage = 1;
+    //     }
+    // });
     $effect(() => {
-        const totalPages = Math.ceil(filteredData.length / pageSize);
+        const totalPages = Math.ceil(
+            filteredData.length / effectivePageSize
+        );
 
         if (currentPage > totalPages && totalPages > 0) {
             currentPage = totalPages;
@@ -395,7 +448,7 @@
             </div>
 
             <!-- Paginação -->
-            {#if filteredData.length > 0}
+            <!-- {#if filteredData.length > 0}
                 <Pager
                     total={filteredData.length}
                     pageSize={pageSize}
@@ -407,6 +460,57 @@
                     <i class="bi bi-search fs-3 d-block mb-2"></i>
                     {_("Nenhum registro encontrado.")}
                 </div>
+            {/if} -->
+            <!-- Paginação -->
+            {#if filteredData.length > 0}
+
+                <div class="pagination-container">
+
+                    {#if showPageSizeSelector}
+                        <div class="page-size-selector">
+
+                            <label for="grid-page-size">
+                                {_("Exibir")}:
+                            </label>
+
+                            <select
+                                id="grid-page-size"
+                                value={showAll ? 'all' : String(pageSize)}
+                                onchange={handlePageSizeChange}
+                            >
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="all">{_("Todos")}</option>
+                            </select>
+
+                            <span>{_("registros")}</span>
+
+                        </div>
+                    {/if}
+                     <div class="total-records">
+                        {_("Total de registros")}:
+                        <strong>{filteredData.length}</strong>
+                    </div>   
+                    {#if !showAll}
+                        <!-- <Pager
+                            total={filteredData.length}
+                            pageSize={effectivePageSize}
+                            value={currentPage}
+                            onchange={setPage}
+                        /> -->
+                    {/if}
+
+                </div>
+
+            {:else if !showOverlay}
+
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-search fs-3 d-block mb-2"></i>
+                    {_("Nenhum registro encontrado.")}
+                </div>
+
             {/if}
 
         </Willow>
@@ -723,6 +827,113 @@
 
     .tree-group-content {
         overflow-x: auto;
+    }
+}
+
+/* ========================================
+   PAGINAÇÃO E QUANTIDADE DE REGISTROS
+======================================== */
+
+.pagination-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    width: 100%;
+    margin-top: 1rem;
+
+    flex-wrap: wrap;
+}
+
+.page-size-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #1F3442;
+    font-size: 13px;
+}
+
+.page-size-selector select {
+    min-width: 75px;
+    padding: 6px 10px;
+
+    border: 1px solid #B8D4E8;
+    border-radius: 6px;
+
+    background: #FFFFFF;
+    color: #1F3442;
+
+    outline: none;
+    cursor: pointer;
+}
+
+.page-size-selector select:focus {
+    border-color: #2E6B8A;
+    box-shadow: 0 0 0 2px rgba(46, 107, 138, 0.12);
+}
+
+@media (max-width: 768px) {
+    .pagination-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+.pagination-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    width: 100%;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.page-size-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #1F3442;
+    font-size: 13px;
+}
+
+.page-size-selector select {
+    min-width: 75px;
+    padding: 6px 10px;
+
+    border: 1px solid #B8D4E8;
+    border-radius: 6px;
+
+    background: #FFFFFF;
+    color: #1F3442;
+
+    outline: none;
+    cursor: pointer;
+}
+
+.page-size-selector select:focus {
+    border-color: #2E6B8A;
+    box-shadow: 0 0 0 2px rgba(46, 107, 138, 0.12);
+}
+
+.total-records {
+    color: #1F3442;
+    font-size: 13px;
+}
+
+.total-records strong {
+    color: #2E6B8A;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .pagination-container {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }
 </style>

@@ -8,7 +8,7 @@
     import Filter from "$master/plan-features/Filter.svelte";
 
     let breadcrumb = _("Funcionalidades dos Planos");
-    let icon = 'bi bi-briefcase';
+    let icon = 'bi bi-award-fill';
 
     let showModal = $state(false);
     let planFeatureId = $state(null);
@@ -131,6 +131,7 @@
                 onEdit={handleEdit}
                 tree={true}
                 treeKey="features"
+                showPageSizeSelector={true}
             />
 
         </div>

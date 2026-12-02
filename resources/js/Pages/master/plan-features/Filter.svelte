@@ -1,11 +1,13 @@
 <script>
     import { _ } from "$lib/lang/lang.js";
     import Select from "$components/crud/Select.svelte";
+    import SelectPlan from "$components/crud/SelectPlan.svelte";
     import Input from "$components/crud/Input.svelte";
     import Col from "$components/crud/Col.svelte";
 
     let {
         filters = $bindable({
+            plan_id: null,
             name: '',
             is_active: [{ value: '', label: _("Todos") }],
             sort_order: ''
@@ -24,14 +26,15 @@
         <Col
             classCol="col-md-12"
             classDiv="form-floating mb-3"
-            forCol="floatingInputName"
-            label={_("Nome do plano")}
+            forCol="floatingInputPlan"
+            label={_("Plano")}
         >
-            <Input
-                type="text"
-                class="form-control"
-                placeholder={_("Pesquisar por nome...")}
-                bind:value={filters.name}
+            <SelectPlan
+                classSelect="form-control"
+                bind:value={filters.id}
+                placeholder={_("Selecione um plano")}
+                showChevron
+                clearable={true}
             />
         </Col>
     </div>

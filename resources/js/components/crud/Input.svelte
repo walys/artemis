@@ -3,7 +3,6 @@
     import "cleave.js/dist/addons/cleave-phone.br";
 
     let {
-        numeralDecimalScale = 2,
         hasError = false,
         disabled = false,
         placeholder = '',
@@ -19,7 +18,37 @@
         type
     } = $props();
 
+
+    let formattedValue = $state('');
+
+    const formatador = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+
+    function formatValue(valor) {
+        if (valor === null || valor === undefined || valor === '') {
+            return '';
+        }
+
+        return formatador.format(Number(valor) / 100);
+    }
+
+    function updateCurrency(event) {
+        const numbers = event.currentTarget.value.replace(/\D/g, '');
+
+        // Armazena o valor em centavos
+        value = numbers === '' ? 0 : Number(numbers);
+
+        // Atualiza a exibição
+        formattedValue = formatValue(value);
+    }
+
     $effect(() => {
+        if (type === 'money') {
+            formattedValue = formatValue(value);
+        }
+
         if (type === "decimal" && value != null && value !== "") {
             const formatted = String(value).replace(".", ",");
 
@@ -28,6 +57,8 @@
             }
         }
     });
+
+    
 </script>
 
 {#if type === "text" || type === "email"}
@@ -57,5 +88,45 @@
         onkeyup={onKeyup}
         max={max}
         min={min}
+    />
+{:else if type == "date"}
+    <input
+        type="date"
+        required={required}
+        class="form-control"
+        class:is-invalid={hasError}
+        class:is-valid={isValid}
+        {placeholder}
+        bind:value
+        disabled={disabled}
+        onchange={onChange}
+    />
+{:else if type == "datetime"}
+    <input
+        type="datetime"
+        required={required}
+        class="form-control"
+        class:is-invalid={hasError}
+        class:is-valid={isValid}
+        {placeholder}
+        bind:value
+        disabled={disabled}
+        onchange={onChange}
+    />
+
+{:else if type === "money"}
+    <input
+        type="text"
+        class={classInput}
+        class:is-invalid={hasError}
+        class:is-valid={isValid}
+        inputmode="numeric"
+        value={formattedValue}
+        {placeholder}
+        {disabled}
+        {required}
+        oninput={updateCurrency}
+        onchange={onChange}
+        onkeyup={onKeyup}
     />
 {/if}

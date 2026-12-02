@@ -2,13 +2,14 @@
     import { _ } from "$lib/lang/lang.js";
     import Layout from "$components/landing-master/Layout.svelte";
     import GridTable from "$components/table/GridTable.svelte";
-    import ActiveCell from "$master/plan-features/ActiveCell.svelte";
+    import ActiveCell from "$master/plan-prices/ActiveCell.svelte";
+    import PeriodicityCell from "$master/plan-prices/PeriodicityCell.svelte";
     import ButtonEdit from "$components/table/ButtonEdit.svelte";
     import Form from "$master/plan-prices/Form.svelte";
     import Filter from "$master/plan-prices/Filter.svelte";
 
     let breadcrumb = _("Preços dos Planos");
-    let icon = 'bi bi-currency-dollar';
+    let icon = 'bi bi-award-fill';
 
     let showModal = $state(false);
     let planPriceId = $state(null);
@@ -47,7 +48,8 @@
         {
             id: "billing_interval",
             header: _("Periodicidade"),
-            width: 150
+            width: 150,
+            cell: PeriodicityCell
         },
         {
             id: "amount_formatted",
@@ -69,6 +71,11 @@
             cell: ButtonEdit
         }
     ];
+
+    function openModal() {
+        planPriceId = null;
+        showModal = true;
+    }
 
     function handleEdit(id) {
         planPriceId = id;
@@ -96,6 +103,11 @@
 
                     {breadcrumb}
                 </h5>
+
+                <button type="button" class="btn btn-primary" onclick={openModal}>
+                    <i class="bi bi-plus-lg me-1"></i>
+                    {_('Novo Preço')}
+                </button>
             </div>
 
             <Filter bind:filters />
@@ -108,10 +120,11 @@
                 urlGrid={urlGrid}
                 dataKey="prices"
                 {filters}
-                initPagination={5}
+                initPagination={10}
                 reorder={false}
                 onReorder={handleReorder}
                 onEdit={handleEdit}
+                showPageSizeSelector={true}
             />
 
         </div>

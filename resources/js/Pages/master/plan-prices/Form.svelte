@@ -4,6 +4,7 @@
     import Col from "$components/crud/Col.svelte";
     import Input from "$components/crud/Input.svelte";
     import SelectPlan from "$components/crud/SelectPlan.svelte";
+    import Select from "$components/crud/Select.svelte";
 
     let {
         showModal = $bindable(false),
@@ -45,12 +46,20 @@
         errors = {};
     }
 
+    let status = $state([
+        { value: true, label: _("Ativo") },
+        { value: false, label: _("Inativo") }
+    ]);
+
+    let periodicity = $state([
+        { value: 'monthly', label: _("Mensal") },
+        { value: 'yearly', label: _("Anual") }
+    ]);
+
     function closeModal() {
         showModal = false;
         id = null;
-
         resetForm();
-
         onClosed();
     }
 
@@ -108,6 +117,7 @@
                         <SelectPlan
                             classSelect="form-control"
                             hasError={errors?.plan_id}
+                            isValid={formData?.plan?.value}
                             bind:value={formData.plan}
                             placeholder={_("Selecione um plano")}
                             disabled={false}
@@ -132,6 +142,8 @@
                             class="form-control"
                             placeholder="BRL"
                             bind:value={formData.currency}
+                            hasError={errors?.currency}
+                            isValid={formData?.currency}
                         />
 
                         {#if errors.currency}
@@ -145,17 +157,19 @@
                     <Col
                         classCol="col-md-6"
                         classDiv="form-floating mb-3"
-                        forCol="floatingInputInterval"
+                        forCol="floatingInputStatus"
                         label={_("Periodicidade")}
                     >
-                        <select
-                            id="floatingInputInterval"
-                            class="form-select"
+                        <Select
+                            classSelect="form-control"
+                            items={periodicity}
+                            placeholder={_("Selecione um status")}
                             bind:value={formData.billing_interval}
-                        >
-                            <option value="monthly">{_("Mensal")}</option>
-                            <option value="yearly">{_("Anual")}</option>
-                        </select>
+                            isValid={formData?.billing_interval?.value}
+                            hasError={errors?.billing_interval}
+                            showChevron
+                            clearable={false}
+                        />
 
                         {#if errors.billing_interval}
                             <div class="text-danger small mt-1">
@@ -169,13 +183,15 @@
                         classCol="col-md-6"
                         classDiv="form-floating mb-3"
                         forCol="floatingInputAmount"
-                        label={_("Valor em centavos")}
+                        label={_("Valor do plano")}
                     >
                         <Input
-                            type="number"
-                            class="form-control"
-                            placeholder={_("Informe o valor")}
+                            type="money"
                             bind:value={formData.amount}
+                            placeholder="Digite o valor"
+                            hasError={errors?.amount}
+                            isValid={formData?.amount}
+                            required={true}
                         />
 
                         {#if errors.amount}
@@ -192,14 +208,16 @@
                         forCol="floatingInputStatus"
                         label={_("Status")}
                     >
-                        <select
-                            id="floatingInputStatus"
-                            class="form-select"
+                        <Select
+                            classSelect="form-control"
+                            items={status}
+                            placeholder={_("Selecione um status")}
                             bind:value={formData.is_active}
-                        >
-                            <option value={true}>{_("Ativo")}</option>
-                            <option value={false}>{_("Inativo")}</option>
-                        </select>
+                            isValid={formData?.is_active?.value}
+                            hasError={errors?.is_active}
+                            showChevron
+                            clearable={false}
+                        />
 
                         {#if errors.is_active}
                             <div class="text-danger small mt-1">

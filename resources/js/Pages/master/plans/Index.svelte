@@ -10,7 +10,7 @@
     import Filter from "$master/plans/Filter.svelte";
 
     let breadcrumb = _("Planos");
-    let icon = 'bi bi-briefcase';
+    let icon = 'bi bi-award-fill';
 
     let showModal = $state(false);
     let planId = $state(null);
@@ -62,7 +62,7 @@
         name: '',
         is_active: '',
         sort_order: ''
-    });    
+    });
 
     function openModal() {
         planId = null;
@@ -139,6 +139,7 @@
                 onReorder={handleReorder}
                 onEdit={handleEdit}
                 tree={false}
+                showPageSizeSelector={true}
             />
 
         </div>

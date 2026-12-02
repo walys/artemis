@@ -32,6 +32,7 @@ class PlanPricesApiController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        $this->normalize($request);
         $data = $request->validate([
             'plan_id' => [
                 'required',
@@ -72,6 +73,7 @@ class PlanPricesApiController extends Controller
 
             'billing_interval.required' => __('Selecione a periodicidade.'),
             'billing_interval.in' => __('A periodicidade selecionada é inválida.'),
+            'billing_interval.string' => __('A periodicidade selecionada é inválida.'),
 
             'amount.required' => __('Informe o valor.'),
             'amount.integer' => __('O valor deve ser informado em centavos, sem casas decimais.'),
@@ -122,10 +124,9 @@ class PlanPricesApiController extends Controller
     /**
      * Atualiza um preço.
      */
-    public function update(
-        Request $request,
-        PlanPrice $planPrice
-    ): JsonResponse {
+    public function update(Request $request, PlanPrice $planPrice): JsonResponse 
+    {
+        $this->normalize($request);
         $planId = $request->input('plan_id', $planPrice->plan_id);
         $currency = $request->input('currency', $planPrice->currency);
         $billingInterval = $request->input(
@@ -215,5 +216,23 @@ class PlanPricesApiController extends Controller
             'success' => true,
             'message' => __('Preço excluído com sucesso.'),
         ]);
+    }
+
+    private function normalize(Request $request): void
+    {
+        $fields = [
+            'billing_interval',
+            'is_active',
+        ];
+
+        foreach ($fields as $field) {
+            $value = $request->input($field);
+
+            if (is_array($value) && array_key_exists('value', $value)) {
+                $request->merge([
+                    $field => $value['value'],
+                ]);
+            }
+        }
     }
 }

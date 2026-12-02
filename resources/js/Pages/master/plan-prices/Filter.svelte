@@ -49,22 +49,6 @@
         <Col
             classCol="col-md-12"
             classDiv="form-floating mb-3"
-            forCol="floatingInputName"
-            label={_("Nome do plano")}
-        >
-            <Input
-                type="text"
-                class="form-control"
-                placeholder={_("Pesquisar por nome...")}
-                bind:value={filters.plan_name}
-            />
-        </Col>
-    </div>
-
-    <div class="filter-item">
-        <Col
-            classCol="col-md-12"
-            classDiv="form-floating mb-3"
             forCol="floatingInputCurrency"
             label={_("Moeda")}
         >

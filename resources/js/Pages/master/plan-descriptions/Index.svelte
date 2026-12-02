@@ -8,7 +8,7 @@
     import Filter from "$master/plan-descriptions/Filter.svelte";
 
     let breadcrumb = _("Descrições dos Planos");
-    let icon = 'bi bi-briefcase';
+    let icon = 'bi bi-award-fill';
 
     let showModal = $state(false);
     let planDescriptionId = $state(null);
@@ -103,6 +103,7 @@
                         filterData: true
                     }
                 }}
+                showPageSizeSelector={true}
             />
 
         </div>
