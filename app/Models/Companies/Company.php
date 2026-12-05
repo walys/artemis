@@ -8,6 +8,9 @@ use App\Models\Subscriptions\CompanySubscription;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Models\Companies\CompanyStatusHistory;
 
 class Company extends Model
 {
@@ -27,9 +30,19 @@ class Company extends Model
         'details',
         'cep',
         'phone',
+        'profile_completed_at',
+        'is_blocked',
         'created_by',
         'updated_by',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'profile_completed_at' => 'datetime',
+            'is_blocked' => 'boolean',
+        ];
+    }
 
     public function country(): BelongsTo
     {
@@ -44,5 +57,22 @@ class Company extends Model
     public function subscriptions(): HasMany
     {
         return $this->hasMany(CompanySubscription::class);
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)
+            ->withPivot('is_owner')
+            ->withTimestamps();
+
+        //Para consultar se um usuário é responsável:
+        //  $owner = $company->users()
+        // ->wherePivot('is_owner', true)
+        // ->first();
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(CompanyStatusHistory::class);
     }
 }

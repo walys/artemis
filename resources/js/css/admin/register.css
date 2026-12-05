@@ -1,0 +1,792 @@
+
+/* =========================================================
+   01. ESTRUTURA PRINCIPAL
+========================================================= */
+
+.register-page {
+    min-height: 100vh;
+    padding: 30px 24px;
+    background: #f7fafc;
+    color: #1f3442;
+}
+
+.register-container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.register-content {
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.register-card {
+    padding: 35px;
+    border: 1px solid #d5e3ed;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 15px 45px rgb(31 52 66 / 4%);
+}
+
+
+/* =========================================================
+   02. HEADER
+========================================================= */
+
+.register-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 65px;
+}
+
+.brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #2e6b8a;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+
+.brand-logo svg {
+    width: 42px;
+    height: 42px;
+}
+
+.register-header-label {
+    color: #63798a;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+
+/* =========================================================
+   03. TÍTULOS
+========================================================= */
+
+.register-heading {
+    margin-bottom: 30px;
+}
+
+.register-eyebrow,
+.form-label {
+    color: #2e6b8a;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.register-heading h1 {
+    margin: 12px 0;
+    color: #1f3442;
+    font-size: clamp(32px, 5vw, 43px);
+    font-weight: 750;
+    letter-spacing: -1.8px;
+}
+
+.register-heading p,
+.form-heading p {
+    color: #63798a;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.form-heading {
+    margin-bottom: 30px;
+}
+
+.form-heading h2 {
+    margin: 10px 0;
+    color: #1f3442;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.7px;
+}
+
+.form-heading p {
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   04. INDICADOR DE ETAPAS
+========================================================= */
+
+.register-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 40px;
+}
+
+.register-step {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #8193a1;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.step-number {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid #d5e3ed;
+    border-radius: 50%;
+    background: #f7fafc;
+    color: #8193a1;
+    font-size: 10px;
+}
+
+.register-step.active {
+    color: #2e6b8a;
+}
+
+.register-step.active .step-number,
+.register-step.completed .step-number {
+    border-color: #2e6b8a;
+    background: #2e6b8a;
+    color: #fff;
+}
+
+.step-line {
+    height: 1px;
+    flex: 1;
+    background: #e8f0f8;
+}
+
+
+/* =========================================================
+   05. FORMULÁRIOS
+========================================================= */
+
+.register-form-content {
+    max-width: 470px;
+    margin: 0 auto;
+}
+
+.form-group {
+    margin-bottom: 23px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    color: #1f3442;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   06. IDENTIFICAÇÃO - CPF / CNPJ
+========================================================= */
+
+.document-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.document-options button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    border: 1px solid #d5e3ed;
+    border-radius: 10px;
+    background: #fff;
+    color: #63798a;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.document-options button:hover {
+    border-color: #b8d4e8;
+    background: #f7fafc;
+}
+
+.document-options button.active {
+    border-color: #2e6b8a;
+    background: #e8f0f8;
+    color: #2e6b8a;
+}
+
+.document-options i {
+    font-size: 17px;
+}
+
+
+/* =========================================================
+   07. INPUTS
+========================================================= */
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 49px;
+    gap: 12px;
+    padding: 0 14px;
+    border: 1px solid #d5e3ed;
+    border-radius: 9px;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.input-wrapper:focus-within {
+    border-color: #6ba3c8;
+    box-shadow: 0 0 0 3px rgb(107 163 200 / 12%);
+}
+
+.input-wrapper > i {
+    display: block;
+    flex: 0 0 auto;
+    color: #8193a1;
+    font-size: 17px;
+    line-height: 1;
+}
+
+.input-wrapper > input {
+    display: block;
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+    height: 47px;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0;
+    outline: 0;
+    box-shadow: none !important;
+    background: transparent;
+    color: #1f3442;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: normal;
+    appearance: none;
+}
+
+.input-wrapper > input:focus {
+    border: 0 !important;
+    outline: 0;
+    box-shadow: none !important;
+}
+
+.input-wrapper > input::placeholder {
+    color: #a3b1bc;
+    opacity: 1;
+}
+
+.input-wrapper > input:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.field-description {
+    display: block;
+    margin-top: 8px;
+    color: #8193a1;
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   08. MENSAGENS DE ERRO
+========================================================= */
+
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 20px;
+    padding: 12px;
+    border: 1px solid #f1c8c8;
+    border-radius: 8px;
+    background: #fff5f5;
+    color: #a94442;
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   09. BOTÕES E AÇÕES
+========================================================= */
+
+.register-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 49px;
+    margin-top: 28px;
+    border: 1px solid #2e6b8a;
+    border-radius: 9px;
+    background: #2e6b8a;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.register-button:hover {
+    border-color: #1f526b;
+    background: #1f526b;
+}
+
+.register-button.secondary {
+    width: auto;
+    margin-top: 0;
+    padding: 0 20px;
+    border-color: #b8d4e8;
+    background: #fff;
+    color: #2e6b8a;
+}
+
+.register-button.secondary:hover {
+    background: #e8f0f8;
+}
+
+.register-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.register-actions .register-button:not(.secondary) {
+    flex: 1;
+}
+
+
+/* =========================================================
+   10. ETAPA DE PLANOS
+========================================================= */
+
+.register-plans-content {
+    max-width: 100%;
+}
+
+
+/* Seletor de cobrança */
+
+.billing-selector {
+    display: flex;
+    gap: 5px;
+    width: fit-content;
+    margin: 0 auto 28px;
+    padding: 5px;
+    border: 1px solid #e0e9f0;
+    border-radius: 10px;
+    background: #f7fafc;
+}
+
+.billing-selector button {
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #63798a;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.billing-selector button.active {
+    background: #2e6b8a;
+    color: #fff;
+    box-shadow: 0 3px 8px rgb(31 52 66 / 10%);
+}
+
+.billing-discount {
+    margin-left: 5px;
+}
+
+
+/* Listagem dos planos */
+
+.plans-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+}
+
+.plan-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid #d5e3ed;
+    border-radius: 13px;
+    background: #fff;
+    transition: .2s;
+    cursor: pointer;
+}
+
+.plan-card:hover:not(.disabled) {
+    border-color: #b8d4e8;
+    box-shadow: 0 5px 18px rgb(31 52 66 / 6%);
+}
+
+.plan-card.selected {
+    padding: 19px;
+    border: 2px solid #2e6b8a;
+    background: #f7fafc;
+}
+
+.plan-card:focus-visible {
+    outline: 3px solid rgb(107 163 200 / 35%);
+    outline-offset: 3px;
+}
+
+.plan-card.disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+
+/* Cabeçalho dos cards */
+
+.plan-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.plan-card-header h3 {
+    margin: 0 0 8px;
+    color: #1f3442;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.plan-selected {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #2e6b8a;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* Preços */
+
+.plan-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+
+.plan-price strong {
+    color: #1f3442;
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: -.8px;
+}
+
+.plan-price span {
+    color: #8193a1;
+    font-size: 11px;
+}
+
+
+/* Rodapé dos cards */
+
+.plan-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+    color: #2e6b8a;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.plan-card-footer i {
+    font-size: 14px;
+}
+
+
+/* Carregamento */
+
+.plans-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    min-height: 150px;
+    color: #63798a;
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   11. RESUMO DO PLANO SELECIONADO
+========================================================= */
+
+.selected-plan-summary {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 18px;
+    border: 1px solid #b8d4e8;
+    border-radius: 10px;
+    background: #e8f0f8;
+    color: #2e6b8a;
+}
+
+
+/* Cabeçalho do resumo */
+
+.selected-plan-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.selected-plan-header > i {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    font-size: 20px;
+}
+
+.selected-plan-header > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.selected-plan-header strong {
+    font-size: 12px;
+}
+
+.selected-plan-header h3 {
+    margin: 5px 0;
+    color: #1f3442;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.selected-plan-header p {
+    margin: 4px 0 0;
+    color: #63798a;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* Descrição */
+
+.selected-plan-description {
+    margin-top: 14px;
+    color: #63798a;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   12. FUNCIONALIDADES DO PLANO
+========================================================= */
+
+.selected-plan-features {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.selected-plan-features h4 {
+    margin: 0 0 14px;
+    color: #1f3442;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* Grid de funcionalidades */
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    width: 100%;
+}
+
+
+/* Cada funcionalidade */
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #d5e3ed;
+    border-radius: 8px;
+    background: #fff;
+}
+
+
+/* Nome da funcionalidade e ícone */
+
+.feature-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: #63798a;
+    font-size: 11px;
+}
+
+.feature-label i {
+    flex: 0 0 auto;
+    font-size: 13px;
+}
+
+.feature-label span {
+    overflow-wrap: anywhere;
+}
+
+
+/* Valor da funcionalidade */
+
+.feature-item > strong {
+    flex: 0 0 auto;
+    color: #1f3442;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   13. RODAPÉ
+========================================================= */
+
+.register-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 25px;
+    color: #8193a1;
+    font-size: 11px;
+}
+
+.register-footer a {
+    margin-left: 4px;
+    color: #2e6b8a;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.register-footer a:hover {
+    color: #1f526b;
+}
+
+.register-footer small {
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   14. RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .plans-list {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 575.98px) {
+
+    .register-page {
+        padding: 22px 15px;
+    }
+
+    .register-header {
+        margin-bottom: 45px;
+    }
+
+    .register-card {
+        padding: 24px 18px;
+    }
+
+    .register-steps {
+        gap: 5px;
+        margin-bottom: 32px;
+    }
+
+    .register-step {
+        flex-direction: column;
+        gap: 5px;
+        font-size: 9px;
+    }
+
+    .step-line {
+        margin-bottom: 17px;
+    }
+
+    .register-heading h1 {
+        font-size: 34px;
+    }
+
+    .register-footer {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .register-actions {
+        flex-wrap: wrap;
+    }
+
+    .billing-selector {
+        max-width: 100%;
+    }
+
+    .billing-selector button {
+        padding: 10px 14px;
+    }
+
+    .selected-plan-summary {
+        padding: 14px;
+    }
+
+}

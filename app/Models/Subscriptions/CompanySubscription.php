@@ -4,7 +4,6 @@ namespace App\Models\Subscriptions;
 
 use App\Models\Companies\Company;
 use App\Models\Plans\Plan;
-use App\Models\Plans\PlanPrice;
 use App\Models\Plans\CompanyPlanOverride;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +16,6 @@ class CompanySubscription extends Model
     protected $fillable = [
         'company_id',
         'plan_id',
-        'plan_price_id',
         'currency',
         'billing_interval',
         'amount',
@@ -29,6 +27,9 @@ class CompanySubscription extends Model
         'cancel_at_period_end',
         'canceled_at',
         'ended_at',
+        'first_billing_adjustment_applied',
+        'billing_day',
+        'billing_day_defined_at',
     ];
 
     protected function casts(): array
@@ -42,6 +43,9 @@ class CompanySubscription extends Model
             'trial_ends_at' => 'datetime',
             'canceled_at' => 'datetime',
             'ended_at' => 'datetime',
+            'first_billing_adjustment_applied' => 'boolean',
+            'billing_day' => 'integer',
+            'billing_day_defined_at' => 'datetime',
         ];
     }
 
@@ -55,14 +59,12 @@ class CompanySubscription extends Model
         return $this->belongsTo(Plan::class);
     }
 
-    public function planPrice(): BelongsTo
-    {
-        return $this->belongsTo(PlanPrice::class);
-    }
-
     public function overrides(): HasMany
     {
-        return $this->hasMany(CompanyPlanOverride::class, 'company_subscription_id');
+        return $this->hasMany(
+            CompanyPlanOverride::class,
+            'company_subscription_id'
+        );
     }
 
     public function payments(): HasMany

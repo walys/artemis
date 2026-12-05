@@ -21,6 +21,11 @@ class SubscriptionPayment extends Model
         'paid_at',
         'refunded_at',
         'metadata',
+        'issued_at',
+        'period_start',
+        'period_end',
+        'is_first_billing',
+        'billing_adjustment_days',
     ];
 
     protected function casts(): array
@@ -31,6 +36,11 @@ class SubscriptionPayment extends Model
             'paid_at' => 'datetime',
             'refunded_at' => 'datetime',
             'metadata' => 'array',
+            'issued_at' => 'datetime',
+            'period_start' => 'date',
+            'period_end' => 'date',
+            'is_first_billing' => 'boolean',
+            'billing_adjustment_days' => 'integer',
         ];
     }
 

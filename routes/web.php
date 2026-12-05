@@ -1,14 +1,14 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-# Site
+// Site
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\ExempleController;
 
-# Master
-use App\Http\Controllers\Master\Auth\LoginController;
+// Master
+use App\Http\Controllers\Master\Auth\LoginController as MasterLoginController;
 use App\Http\Controllers\Master\Dashboard\DashboardController;
 use App\Http\Controllers\Master\Settings\LanguageController;
 use App\Http\Controllers\Master\Plans\PlanController;
@@ -16,45 +16,80 @@ use App\Http\Controllers\Master\Plans\PlanDescriptionsController;
 use App\Http\Controllers\Master\Plans\PlanFeaturesController;
 use App\Http\Controllers\Master\Plans\PlanPricesController;
 
-#Admin 
-
+// Admin
+use App\Http\Controllers\Admin\Auth\RegisterController;
+use App\Http\Controllers\Admin\Auth\LoginController as AdminLoginController;
 
 /*
 |--------------------------------------------------------------------------
 | Site
 |--------------------------------------------------------------------------
 */
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/exemple', [ExempleController::class, 'index'])->name('exemple');
-/*
-|--------------------------------------------------------------------------
-| Admin
-|--------------------------------------------------------------------------
-*/
 
+Route::get('/', [HomeController::class, 'index'])
+    ->name('home');
+
+Route::get('/exemple', [ExempleController::class, 'index'])
+    ->name('exemple');
 
 /*
 |--------------------------------------------------------------------------
 | Master
 |--------------------------------------------------------------------------
 */
-Route::prefix('master')->name('master.')->group(function () {
 
-    // Acesso público
-    Route::get('/login', [LoginController::class, 'index'])->name('login');
+Route::prefix('master')
+    ->name('master.')
+    ->group(function () {
 
-    // Área protegida
-    Route::middleware('master.auth')->group(function () {
-        # Rotas do Dashboard
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        
-        # Rotas de Idiomas
-        Route::get('/languages', [LanguageController::class, 'index'])->name('languages');
+        // Acesso público
+        Route::get('/login', [MasterLoginController::class, 'index'])
+            ->middleware('guest:master')
+            ->name('login');
 
-        # Rotas de Planos
-        Route::get('/plans', [PlanController::class, 'index'])->name('plans');
-        Route::get('/plans-description', [PlanDescriptionsController::class, 'index'])->name('plans-description');
-        Route::get('/plans-features', [PlanFeaturesController::class, 'index'])->name('plans-feature');
-        Route::get('/plans-prices', [PlanPricesController::class, 'index'])->name('plans-prices');
+        // Área protegida
+        Route::middleware('master.auth')->group(function () {
+
+            Route::get('/dashboard', [DashboardController::class, 'index'])
+                ->name('dashboard');
+
+            // Idiomas
+            Route::get('/languages', [LanguageController::class, 'index'])
+                ->name('languages');
+
+            // Planos
+            Route::get('/plans', [PlanController::class, 'index'])
+                ->name('plans');
+
+            Route::get('/plans-description', [PlanDescriptionsController::class, 'index'])
+                ->name('plans-description');
+
+            Route::get('/plans-features', [PlanFeaturesController::class, 'index'])
+                ->name('plans-feature');
+
+            Route::get('/plans-prices', [PlanPricesController::class, 'index'])
+                ->name('plans-prices');
+        });
     });
-});
+
+/*
+|--------------------------------------------------------------------------
+| Admin
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        // Cadastro público
+        Route::get('/register', [RegisterController::class, 'index'])
+            ->name('register');
+
+        // Login público
+        Route::get('/login', [AdminLoginController::class, 'index'])
+            ->middleware('guest:admin')
+            ->name('login');
+
+        // Dashboard e demais páginas protegidas serão adicionados aqui.
+    });
