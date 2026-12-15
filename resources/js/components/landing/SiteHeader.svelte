@@ -54,8 +54,14 @@
                         </li>
 
                         <li class="nav-item ms-lg-2">
-                            <a class="btn btn-artemis-outline" href="/login">
+                            <a class="btn btn-artemis-outline" href="/admin/login">
                                 {_("Entrar")}
+                            </a>
+                        </li>
+
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-artemis-outline" href="/admin/register">
+                                {_("Registrar")}
                             </a>
                         </li>
                     </ul>

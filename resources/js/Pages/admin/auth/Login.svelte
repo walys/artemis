@@ -1,3 +1,4 @@
+
 <script>
     import {_} from "$lib/lang/lang.js";
     import "$css/admin/login.css";
@@ -11,6 +12,8 @@
     let error = $state('');
 
     const urlRedirect = '/admin/dashboard';
+
+    const currentYear = new Date().getFullYear();
 
     async function handleLogin() {
         if (loading) return;
@@ -40,6 +43,11 @@
             loading = false;
         }
     }
+
+    function handleSubmit(event) {
+        event.preventDefault();
+        handleLogin();
+    }
 </script>
 
 <svelte:head>
@@ -54,9 +62,13 @@
 <main class="login-page">
     <div class="login-container">
 
+        <!-- ===================================== -->
+        <!-- PAINEL INSTITUCIONAL                  -->
+        <!-- ===================================== -->
+
         <section class="brand-panel">
 
-            <div class="brand-header">
+            <header class="brand-header">
                 <a href="/" class="brand-logo" aria-label="Artemis">
 
                     <svg
@@ -88,10 +100,14 @@
                 <span class="brand-version">
                     {_("ADMINISTRAÇÃO DO LABORATÓRIO")}
                 </span>
-            </div>
+            </header>
 
+            <!-- Apresentação -->
             <div class="brand-content">
-                <span class="eyebrow">{_("GESTÃO INTELIGENTE")}</span>
+
+                <span class="eyebrow">
+                    {_("GESTÃO INTELIGENTE")}
+                </span>
 
                 <h1>
                     {_("Seu laboratório")},
@@ -102,83 +118,122 @@
                     {_("Gerencie exames, clientes, equipe e processos do seu laboratório veterinário em um único lugar.")}
                 </p>
 
+                <!-- Recursos -->
                 <div class="brand-features">
 
-                    <div class="feature-item">
+                    <article class="feature-item">
                         <span class="feature-icon">
                             <i class="bi bi-clipboard2-pulse"></i>
                         </span>
 
-                        <div>
-                            <strong>{_("Gestão de exames")}</strong>
-                            <small>{_("Acompanhamento dos processos laboratoriais")}</small>
-                        </div>
-                    </div>
+                        <div class="feature-content">
+                            <strong style="color: #6BA3C8;">
+                                {_("Gestão de exames")}
+                            </strong>
 
-                    <div class="feature-item">
+                            <small>
+                                {_("Acompanhamento dos processos laboratoriais")}
+                            </small>
+                        </div>
+                    </article>
+
+                    <article class="feature-item">
                         <span class="feature-icon">
                             <i class="bi bi-people"></i>
                         </span>
 
-                        <div>
-                            <strong>{_("Equipe integrada")}</strong>
-                            <small>{_("Organização e gestão de colaboradores")}</small>
-                        </div>
-                    </div>
+                        <div class="feature-content">
+                            <strong style="color: #6BA3C8;">
+                                {_("Equipe integrada")}
+                            </strong>
 
-                    <div class="feature-item">
+                            <small>
+                                {_("Organização e gestão de colaboradores")}
+                            </small>
+                        </div>
+                    </article>
+
+                    <article class="feature-item">
                         <span class="feature-icon">
                             <i class="bi bi-shield-check"></i>
                         </span>
 
-                        <div>
-                            <strong>{_("Ambiente seguro")}</strong>
-                            <small>{_("Acesso protegido aos dados do laboratório")}</small>
+                        <div class="feature-content">
+                            <strong style="color: #6BA3C8;">
+                                {_("Ambiente seguro")}
+                            </strong>
+
+                            <small>
+                                {_("Acesso protegido aos dados do laboratório")}
+                            </small>
                         </div>
-                    </div>
+                    </article>
 
                 </div>
             </div>
 
-            <div class="brand-footer">
-                <span>© {new Date().getFullYear()} Artemis</span>
-                <span>{_("Precisão que transforma.")}</span>
-            </div>
+            <!-- Rodapé institucional -->
+            <footer class="brand-footer">
+                <span>© {currentYear} Artemis</span>
+
+                <span>
+                    {_("Precisão que transforma.")}
+                </span>
+            </footer>
 
         </section>
+
+        <!-- ===================================== -->
+        <!-- PAINEL DE AUTENTICAÇÃO                 -->
+        <!-- ===================================== -->
 
         <section class="form-panel">
 
             <div class="form-content">
 
+                <!-- Logo mobile -->
                 <div class="mobile-logo">
                     <span>Artemis</span>
                     <small>ADMIN</small>
                 </div>
 
-                <div class="form-heading">
-                    <span class="form-label">{_("ÁREA DO LABORATÓRIO")}</span>
+                <!-- Cabeçalho -->
+                <header class="form-heading">
 
-                    <h2>{_("Bem-vindo de volta!")}</h2>
+                    <span class="form-label">
+                        {_("ÁREA DO LABORATÓRIO")}
+                    </span>
+
+                    <h2>
+                        {_("Bem-vindo de volta!")}
+                    </h2>
 
                     <p>
                         {_("Entre com suas credenciais para acessar o painel do seu laboratório.")}
                     </p>
-                </div>
 
-                <form onsubmit={(event) => {
-                    event.preventDefault();
-                    handleLogin();
-                }}>
+                </header>
 
+                <!-- Formulário -->
+                <form
+                    onsubmit={handleSubmit}
+                    aria-busy={loading}
+                >
+
+                    <!-- E-mail -->
                     <div class="form-group">
-                        <label for="email">E-mail</label>
+
+                        <label for="email">
+                            E-mail
+                        </label>
 
                         <div class="input-wrapper">
-                            <i class="bi bi-envelope"></i>
+
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
 
                             <input
                                 id="email"
+                                name="email"
                                 type="email"
                                 placeholder={_("seu@email.com")}
                                 bind:value={email}
@@ -186,17 +241,24 @@
                                 required
                                 disabled={loading}
                             />
+
                         </div>
                     </div>
 
+                    <!-- Senha -->
                     <div class="form-group">
-                        <label for="password">{_("Senha")}</label>
+
+                        <label for="password">
+                            {_("Senha")}
+                        </label>
 
                         <div class="input-wrapper">
-                            <i class="bi bi-lock"></i>
+
+                            <i class="bi bi-lock" aria-hidden="true"></i>
 
                             <input
                                 id="password"
+                                name="password"
                                 type="password"
                                 placeholder={_("Digite sua senha")}
                                 bind:value={password}
@@ -204,43 +266,73 @@
                                 required
                                 disabled={loading}
                             />
+
                         </div>
                     </div>
 
+                    <!-- Erro -->
                     {#if error}
-                        <div class="error-message" role="alert">
+                        <div
+                            class="error-message"
+                            role="alert"
+                            aria-live="assertive"
+                        >
                             <i class="bi bi-exclamation-circle"></i>
+
                             <span>{error}</span>
                         </div>
                     {/if}
 
+                    <!-- Botão -->
                     <button
                         type="submit"
                         class="login-button"
                         disabled={loading}
                     >
                         {#if loading}
+
                             <span class="spinner"></span>
-                            <span>{_("Autenticando")}...</span>
+
+                            <span>
+                                {_("Autenticando")}...
+                            </span>
+
                         {:else}
-                            <span>{_("Acessar painel")}</span>
+
+                            <span>
+                                {_("Acessar painel")}
+                            </span>
+
                             <i class="bi bi-arrow-right"></i>
+
                         {/if}
                     </button>
 
                 </form>
 
+                <!-- Segurança -->
                 <div class="security-note">
                     <i class="bi bi-shield-lock"></i>
-                    <span>{_("Ambiente administrativo protegido")}</span>
+
+                    <span>
+                        {_("Ambiente administrativo protegido")}
+                    </span>
                 </div>
 
             </div>
 
-            <div class="form-footer">
-                <span>{_("Artemis · Gestão Laboratorial Veterinária")}</span>
-                <span>{_("v1.0")}</span>
-            </div>
+            <!-- Rodapé do formulário -->
+            <footer class="form-footer">
+
+                <span>
+                    {_("Artemis · Gestão Laboratorial Veterinária")}
+                </span>
+
+                <span>
+                    {_("v1.0")}
+                </span>
+
+            </footer>
 
         </section>
 

@@ -242,7 +242,7 @@
     width: 100%;
     min-height: 49px;
     gap: 12px;
-    padding: 0 14px;
+    /* padding: 0 14px; */
     border: 1px solid #d5e3ed;
     border-radius: 9px;
     background: #fff;

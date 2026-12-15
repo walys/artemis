@@ -75,4 +75,9 @@ class Company extends Model
     {
         return $this->hasMany(CompanyStatusHistory::class);
     }
+
+    public function companyUsers(): HasMany
+    {
+        return $this->hasMany(CompanyUser::class);
+    }
 }

@@ -19,6 +19,7 @@ use App\Http\Controllers\Master\Plans\PlanPricesController;
 // Admin
 use App\Http\Controllers\Admin\Auth\RegisterController;
 use App\Http\Controllers\Admin\Auth\LoginController as AdminLoginController;
+use App\Http\Controllers\Admin\Dashboard\DashboardController as AdminDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -92,4 +93,11 @@ Route::prefix('admin')
             ->name('login');
 
         // Dashboard e demais páginas protegidas serão adicionados aqui.
+        // Rotas protegidas
+        Route::middleware('auth:admin')->group(function () {
+
+            Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+                ->name('dashboard');
+
+        });
     });

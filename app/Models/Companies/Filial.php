@@ -5,6 +5,7 @@ namespace App\Models\Companies;
 use App\Models\Settings\Country;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Filial extends Model
 {
@@ -45,5 +46,13 @@ class Filial extends Model
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
+    }
+
+    public function companyUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            CompanyUser::class,
+            'company_user_branches'
+        )->withTimestamps();
     }
 }

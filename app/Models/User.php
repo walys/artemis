@@ -9,6 +9,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Companies\Company;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Models\Companies\CompanyUser;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -40,5 +42,10 @@ class User extends Authenticatable
         return $this->belongsToMany(Company::class)
             ->withPivot('is_owner')
             ->withTimestamps();
+    }
+
+    public function companyUsers(): HasMany
+    {
+        return $this->hasMany(CompanyUser::class);
     }
 }

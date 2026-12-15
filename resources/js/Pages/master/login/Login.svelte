@@ -1,15 +1,32 @@
 <script>
-    import {_} from "$lib/lang/lang.js";
+    import { _ } from "$lib/lang/lang.js";
     import "$css/master/login.css";
     import { masterAuthService } from '$lib/services/master/auth.service';
     import { router } from '@inertiajs/svelte';
 
-    let email = '';
-    let password = '';
-    let loading = false;
-    let error = '';
+    const REDIRECT_URL = '/master/dashboard';
+    const currentYear = new Date().getFullYear();
 
-    const urlRedirect = '/master/dashboard';
+    let email = $state('');
+    let password = $state('');
+    let loading = $state(false);
+    let error = $state('');
+    let showPassword = $state(false);
+
+    function resolveError(err) {
+        const status = err?.response?.status ?? err?.status;
+
+        if (status === 422 || status === 401) {
+            return _('E-mail ou senha incorretos.');
+        }
+        if (status === 429) {
+            return _('Muitas tentativas. Aguarde um instante e tente novamente.');
+        }
+        if (!navigator.onLine) {
+            return _('Sem conexão com a internet.');
+        }
+        return _('Não foi possível realizar o acesso. Tente novamente.');
+    }
 
     async function handleLogin() {
         if (loading) return;
@@ -18,28 +35,30 @@
         loading = true;
 
         try {
-            await masterAuthService.login({
-                email,
-                password,
-            });
-
+            await masterAuthService.login({ email: email.trim(), password });
             await masterAuthService.me();
 
-            router.visit(urlRedirect, {
-                replace: true,
-            });
+            // não desliga o loading: a página vai trocar
+            router.visit(REDIRECT_URL, { replace: true });
         } catch (err) {
-            console.error('Erro no login:', err);
-
-            error = _("Não foi possível realizar o acesso. Verifique seu e-mail e sua senha.");
-        } finally {
+            console.error('Erro no login Master:', err);
+            error = resolveError(err);
             loading = false;
         }
+    }
+
+    function handleSubmit(event) {
+        event.preventDefault();
+        handleLogin();
+    }
+
+    function clearError() {
+        if (error) error = '';
     }
 </script>
 
 <svelte:head>
-    <title>Acesso Master | Artemis</title>
+    <title>{_("Acesso Master")} | Artemis</title>
     <meta
         name="description"
         content="Acesse o painel administrativo Master da plataforma Artemis."
@@ -52,7 +71,7 @@
         <!-- Identidade visual -->
         <section class="brand-panel">
 
-            <div class="brand-header">
+            <header class="brand-header">
                 <a href="/" class="brand-logo" aria-label="Artemis">
                     <svg
                         viewBox="0 0 64 64"
@@ -78,8 +97,8 @@
                     <span>Artemis</span>
                 </a>
 
-                <span class="brand-version">{_("MASTER · ADMINISTRAÇÃO")}</span>
-            </div>
+                <span class="brand-tagline">{_("MASTER · ADMINISTRAÇÃO")}</span>
+            </header>
 
             <div class="brand-content">
                 <span class="eyebrow">{_("GESTÃO INTELIGENTE")}</span>
@@ -94,32 +113,32 @@
                 </p>
 
                 <div class="brand-features">
-                    <div class="feature-item">
+                    <article class="feature-item">
                         <span class="feature-icon">
-                            <i class="bi bi-shield-check"></i>
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
                         </span>
-                        <div>
-                            <strong>{_("Ambiente seguro")}</strong>
+                        <div class="feature-content">
+                            <strong style="color: #6BA3C8;">{_("Ambiente seguro")}</strong>
                             <small>{_("Acesso administrativo protegido")}</small>
                         </div>
-                    </div>
+                    </article>
 
-                    <div class="feature-item">
+                    <article class="feature-item">
                         <span class="feature-icon">
-                            <i class="bi bi-diagram-3"></i>
+                            <i class="bi bi-diagram-3" aria-hidden="true"></i>
                         </span>
-                        <div>
-                            <strong>{_("Gestão centralizada")}</strong>
-                            <small>{_("Controle da plataforma")} Artemis</small>
+                        <div class="feature-content">
+                            <strong style="color: #6BA3C8;">{_("Gestão centralizada")}</strong>
+                            <small>{_("Controle da plataforma Artemis")}</small>
                         </div>
-                    </div>
+                    </article>
                 </div>
             </div>
 
-            <div class="brand-footer">
-                <span>© {new Date().getFullYear()} Artemis</span>
+            <footer class="brand-footer">
+                <span>© {currentYear} Artemis</span>
                 <span>{_("Precisão que transforma.")}</span>
-            </div>
+            </footer>
         </section>
 
         <!-- Área de autenticação -->
@@ -132,7 +151,7 @@
                     <small>MASTER</small>
                 </div>
 
-                <div class="form-heading">
+                <header class="form-heading">
                     <span class="form-label">{_("ÁREA RESTRITA")}</span>
 
                     <h2>{_("Bem-vindo de volta!")}</h2>
@@ -140,24 +159,28 @@
                     <p>
                         {_("Entre com suas credenciais para acessar o painel administrativo.")}
                     </p>
-                </div>
+                </header>
 
-                <form onsubmit={(event) => {
-                    event.preventDefault();
-                    handleLogin();
-                }}>
+                <form onsubmit={handleSubmit} aria-busy={loading}>
                     <div class="form-group">
-                        <label for="email">E-mail</label>
+                        <label for="email">{_("E-mail")}</label>
 
                         <div class="input-wrapper">
-                            <i class="bi bi-envelope"></i>
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
 
                             <input
                                 id="email"
+                                name="email"
                                 type="email"
+                                inputmode="email"
                                 placeholder={_("seu@email.com")}
                                 bind:value={email}
+                                oninput={clearError}
                                 autocomplete="username"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                aria-invalid={!!error}
+                                aria-describedby={error ? 'login-error' : undefined}
                                 required
                                 disabled={loading}
                             />
@@ -165,55 +188,71 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="password">Senha</label>
+                        <label for="password">{_("Senha")}</label>
 
                         <div class="input-wrapper">
-                            <i class="bi bi-lock"></i>
+                            <i class="bi bi-lock" aria-hidden="true"></i>
 
                             <input
                                 id="password"
-                                type="password"
+                                name="password"
+                                type={showPassword ? 'text' : 'password'}
                                 placeholder={_("Digite sua senha")}
                                 bind:value={password}
+                                oninput={clearError}
                                 autocomplete="current-password"
+                                aria-invalid={!!error}
+                                aria-describedby={error ? 'login-error' : undefined}
                                 required
                                 disabled={loading}
                             />
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                onclick={() => (showPassword = !showPassword)}
+                                aria-label={showPassword ? _('Ocultar senha') : _('Mostrar senha')}
+                                aria-pressed={showPassword}
+                                disabled={loading}
+                            >
+                                <i class={showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'} aria-hidden="true"></i>
+                            </button>
                         </div>
                     </div>
 
                     {#if error}
-                        <div class="error-message" role="alert">
-                            <i class="bi bi-exclamation-circle"></i>
+                        <div
+                            id="login-error"
+                            class="error-message"
+                            role="alert"
+                            aria-live="assertive"
+                        >
+                            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
                             <span>{error}</span>
                         </div>
                     {/if}
 
-                    <button
-                        type="submit"
-                        class="login-button"
-                        disabled={loading}
-                    >
+                    <button type="submit" class="login-button" disabled={loading}>
                         {#if loading}
                             <span class="spinner"></span>
                             <span>{_("Autenticando")}...</span>
                         {:else}
                             <span>{_("Acessar painel")}</span>
-                            <i class="bi bi-arrow-right"></i>
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
                         {/if}
                     </button>
                 </form>
 
                 <div class="security-note">
-                    <i class="bi bi-shield-lock"></i>
+                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
                     <span>{_("Ambiente administrativo protegido")}</span>
                 </div>
             </div>
 
-            <div class="form-footer">
+            <footer class="form-footer">
                 <span>{_("Artemis · Gestão Laboratorial Veterinária")}</span>
                 <span>{_("v1.0")}</span>
-            </div>
+            </footer>
         </section>
     </div>
 </main>

@@ -41,7 +41,6 @@
         },
     };
 
-    // Recursos disponíveis nos planos
     const featureKeys = [
         "max_exams",
         "max_laboratories",
@@ -116,7 +115,6 @@
         return paymentLabels[method] || method;
     }
 
-    // Agora features é um objeto, não uma coleção.
     function getActiveFeatures(plan) {
         if (!plan.features) {
             return [];
@@ -131,18 +129,23 @@
 
 <section class="plans-section" id="planos">
     <div class="container">
+
+        <!-- Cabeçalho -->
         <div class="section-heading text-center">
-            <span class="eyebrow">{_("PLANOS")}</span>
+            <span class="eyebrow">
+                {_("PLANOS")}
+            </span>
 
             <h2 class="section-title">
                 {_("Uma solução que pode acompanhar seu laboratório.")}
             </h2>
 
-            <p class="section-description mx-auto">
+            <p class="section-description">
                 {_("Conheça os planos disponíveis e escolha aquele que melhor atende às necessidades do seu laboratório.")}
             </p>
         </div>
 
+        <!-- Planos -->
         <div class="row g-4 mt-3">
             {#each plans as plan (plan.id)}
                 {@const monthlyPrice = getPrice(plan, "monthly")}
@@ -150,6 +153,7 @@
 
                 <div class="col-12 col-md-6 col-lg-3">
                     <article class="plan-card">
+
                         <div class="plan-icon">
                             <i class="bi bi-award"></i>
                         </div>
@@ -158,6 +162,7 @@
 
                         <p>{getDescription(plan)}</p>
 
+                        <!-- Preços -->
                         <div class="plan-prices">
                             {#if monthlyPrice}
                                 <div class="plan-price">
@@ -181,6 +186,7 @@
                             {/if}
                         </div>
 
+                        <!-- Recursos -->
                         <div class="plan-features">
                             {#each getActiveFeatures(plan) as feature (feature.key)}
                                 <div class="plan-feature">
@@ -197,9 +203,12 @@
                             {/each}
                         </div>
 
+                        <!-- Formas de pagamento -->
                         {#if plan.payment_methods?.length > 0}
                             <div class="plan-payment-methods">
-                                <small>{_("Formas de pagamento")}</small>
+                                <small>
+                                    {_("Formas de pagamento")}
+                                </small>
 
                                 <div>
                                     {#each plan.payment_methods as method (method.id)}
@@ -211,10 +220,12 @@
                             </div>
                         {/if}
 
+                        <!-- Ação -->
                         <a href="#contato" class="plan-link">
                             {_("Tenho interesse")}
                             <i class="bi bi-arrow-right"></i>
                         </a>
+
                     </article>
                 </div>
             {:else}
@@ -227,10 +238,45 @@
         <p class="plans-disclaimer">
             {_("Os preços e recursos apresentados correspondem às condições cadastradas para cada plano.")}
         </p>
+
     </div>
 </section>
 
 <style>
+    /* Cabeçalho da seção */
+    .plans-section .section-heading {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center;
+        width: 100%;
+        max-width: 850px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .plans-section .eyebrow {
+        display: block;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .plans-section .section-title {
+        display: block;
+        width: 100%;
+        max-width: 750px;
+        margin: 0 auto 20px;
+        text-align: center;
+    }
+
+    .plans-section .section-description {
+        width: 100%;
+        max-width: 680px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    /* Preços */
     .plan-prices {
         margin: 1.5rem 0;
     }
@@ -251,6 +297,7 @@
         color: var(--bs-secondary-color);
     }
 
+    /* Recursos */
     .plan-features {
         display: flex;
         flex-direction: column;
@@ -269,6 +316,7 @@
         color: var(--bs-success);
     }
 
+    /* Formas de pagamento */
     .plan-payment-methods {
         margin: 1.5rem 0;
     }

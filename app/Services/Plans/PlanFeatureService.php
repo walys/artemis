@@ -37,8 +37,8 @@ class PlanFeatureService
     {
         return array_merge($planFeature->toArray(), [
             'reports' => [
-                'value' => (bool) $planFeature->is_active,
-                'label' => $planFeature->is_active
+                'value' => (bool) $planFeature->reports,
+                'label' => $planFeature->reports
                     ? __('Incluído')
                     : __('Não incluído'),
             ],
