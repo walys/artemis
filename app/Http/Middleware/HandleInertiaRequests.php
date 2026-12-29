@@ -60,8 +60,77 @@ class HandleInertiaRequests extends Middleware
 
     public function AuthUser(Request $request): array
     {
+        $user = $request->user();
+        $company = null;
+        $companyUser = null;
+        $subscription = null;
+        $permissions = [];
+        $notificationsUnread = 0;
+
+
+        if ($user) {
+            $companyUser = \App\Models\Companies\CompanyUser::query()
+                ->where('user_id', $user->id)
+                ->with('company')
+                ->first();
+
+            if ($companyUser) {
+                $company = $companyUser->company;
+
+                $subscription = $company->subscriptions()
+                    ->whereIn('status', [
+                        \App\Enums\Subscriptions\SubscriptionStatus::Active,
+                        \App\Enums\Subscriptions\SubscriptionStatus::Trialing,
+                        \App\Enums\Subscriptions\SubscriptionStatus::Pending,
+                        \App\Enums\Subscriptions\SubscriptionStatus::PastDue,
+                        \App\Enums\Subscriptions\SubscriptionStatus::Suspended,
+                    ])
+                    ->orderByDesc('id')
+                    ->with(['plan', 'downgradePlan'])
+                    ->first();
+
+                $permissions = $companyUser->effectivePermissionCodes();
+
+                $notificationsUnread = \App\Models\Subscriptions\SubscriptionNotification::query()
+                    ->where('user_id', $user->id)
+                    ->whereNull('read_at')
+                    ->count();
+            }
+        }
+
         return [
-            'user' => $request->user(),
+            'user' => $user,
+            'company' => $company ? [
+                'id' => $company->id,
+                'name' => $company->name,
+                'is_blocked' => (bool) $company->is_blocked,
+                'is_owner' => (bool) ($companyUser?->is_owner ?? false),
+            ] : null,
+            'subscription' => $subscription ? [
+                'id' => $subscription->id,
+                'status' => $subscription->status->value,
+                'plan' => $subscription->plan ? [
+                    'id' => $subscription->plan->id,
+                    'name' => $subscription->plan->name,
+                    'code' => $subscription->plan->code,
+                ] : null,
+                'amount' => $subscription->amount,
+                'currency' => $subscription->currency,
+                'billing_interval' => $subscription->billing_interval,
+                'current_period_start' => optional($subscription->current_period_start)->toIso8601String(),
+                'current_period_end' => optional($subscription->current_period_end)->toIso8601String(),
+                'trial_ends_at' => optional($subscription->trial_ends_at)->toIso8601String(),
+                'courtesy_ends_at' => optional($subscription->courtesy_ends_at)->toIso8601String(),
+                'grace_period_ends_at' => optional($subscription->grace_period_ends_at)->toIso8601String(),
+                'credit_balance' => $subscription->credit_balance,
+                'cancel_at_period_end' => (bool) $subscription->cancel_at_period_end,
+                'downgrade_plan' => $subscription->downgradePlan ? [
+                    'id' => $subscription->downgradePlan->id,
+                    'name' => $subscription->downgradePlan->name,
+                ] : null,
+            ] : null,
+            'permissions' => $permissions,
+            'notifications_unread_count' => $notificationsUnread,
         ];
     }
 }

@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -15,11 +14,14 @@ use App\Http\Controllers\Master\Plans\PlanController;
 use App\Http\Controllers\Master\Plans\PlanDescriptionsController;
 use App\Http\Controllers\Master\Plans\PlanFeaturesController;
 use App\Http\Controllers\Master\Plans\PlanPricesController;
+use App\Http\Controllers\Master\Subscriptions\SubscriptionController as MasterSubscriptionController;
 
 // Admin
 use App\Http\Controllers\Admin\Auth\RegisterController;
 use App\Http\Controllers\Admin\Auth\LoginController as AdminLoginController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\Blocked\BlockedController;
+use App\Http\Controllers\Admin\Subscription\SubscriptionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -70,6 +72,20 @@ Route::prefix('master')
 
             Route::get('/plans-prices', [PlanPricesController::class, 'index'])
                 ->name('plans-prices');
+
+            // Assinaturas (gestão pelo Master)
+            Route::prefix('subscriptions')
+                ->name('subscriptions.')
+                ->group(function () {
+                    Route::get('/', [MasterSubscriptionController::class, 'index'])
+                        ->name('index');
+
+                    Route::get('/{subscription}', [MasterSubscriptionController::class, 'show'])
+                        ->name('show');
+
+                    Route::get('/{subscription}/audit', [MasterSubscriptionController::class, 'audit'])
+                        ->name('audit');
+                });
         });
     });
 
@@ -92,12 +108,46 @@ Route::prefix('admin')
             ->middleware('guest:admin')
             ->name('login');
 
-        // Dashboard e demais páginas protegidas serão adicionados aqui.
         // Rotas protegidas
         Route::middleware('auth:admin')->group(function () {
 
-            Route::get('/dashboard', [AdminDashboardController::class, 'index'])
-                ->name('dashboard');
+            // Dashboard — informação básica (não exige assinatura acessível)
+            Route::middleware(['company.current', 'company.not_blocked'])->group(function () {
+                Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+                    ->name('dashboard');
+            });
 
+            // Bloqueio (página acessível mesmo bloqueado — regra 62)
+            // company.current resolve a company (para o controller/página);
+            // NÃO aplica company.not_blocked nem subscription.accessible (evita loop).
+            Route::get('/blocked', [BlockedController::class, 'index'])
+                ->middleware('company.current')
+                ->name('blocked');
+
+            // Assinatura expirada (página acessível mesmo com assinatura não acessível — regra 16/22)
+            // company.current resolve a company (para o controller);
+            // NÃO aplica company.not_blocked nem subscription.accessible (evita loop).
+            Route::get('/subscription/expired', [SubscriptionController::class, 'expired'])
+                ->middleware('company.current')
+                ->name('subscription.expired');
+
+            // Assinatura — rotas que NÃO exigem assinatura acessível
+            // (a empresa com assinatura expirada pode ver e regularizar)
+            Route::middleware(['company.current', 'company.not_blocked'])
+                ->prefix('subscription')
+                ->name('subscription.')
+                ->group(function () {
+                    Route::get('/', [SubscriptionController::class, 'index'])
+                        ->middleware('permission:laboratory_subscription_view')
+                        ->name('index');
+
+                    Route::get('/upgrade', [SubscriptionController::class, 'upgradeForm'])
+                        ->middleware('permission:laboratory_subscription_upgrade')
+                        ->name('upgrade');
+
+                    Route::get('/downgrade', [SubscriptionController::class, 'downgradeForm'])
+                        ->middleware('permission:laboratory_subscription_downgrade')
+                        ->name('downgrade');
+                });
         });
     });

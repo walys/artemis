@@ -2,6 +2,7 @@
 
 namespace App\Models\Subscriptions;
 
+use App\Enums\Subscriptions\PaymentStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -12,11 +13,15 @@ class SubscriptionPayment extends Model
     protected $fillable = [
         'company_subscription_id',
         'amount',
+        'amount_refunded',
         'currency',
         'payment_method',
         'gateway',
         'gateway_payment_id',
+        'operation_id',
+        'duplicate_of_payment_id',
         'status',
+        'attempt_number',
         'due_at',
         'paid_at',
         'refunded_at',
@@ -32,6 +37,9 @@ class SubscriptionPayment extends Model
     {
         return [
             'amount' => 'integer',
+            'amount_refunded' => 'integer',
+            'status' => PaymentStatus::class,
+            'attempt_number' => 'integer',
             'due_at' => 'datetime',
             'paid_at' => 'datetime',
             'refunded_at' => 'datetime',
@@ -50,5 +58,10 @@ class SubscriptionPayment extends Model
             CompanySubscription::class,
             'company_subscription_id'
         );
+    }
+
+    public function duplicateOf(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'duplicate_of_payment_id');
     }
 }

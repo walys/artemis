@@ -86,6 +86,12 @@
             ],
         },
         {
+            title: _('Assinaturas'),
+            icone: 'bi-credit-card-2-front',
+            active: true,
+            url: '/master/subscriptions',
+        },
+        {
             title: _('Configurações'),
             icone: 'bi-gear-wide-connected',
             active: true,

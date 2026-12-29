@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Http\Request;
@@ -14,10 +13,13 @@ use App\Http\Controllers\Api\Master\Plans\PlansApiController;
 use App\Http\Controllers\Api\Master\Plans\PlanDescriptionsApiController;
 use App\Http\Controllers\Api\Master\Plans\PlanFeaturesApiController;
 use App\Http\Controllers\Api\Master\Plans\PlanPricesApiController;
+use App\Http\Controllers\Api\Master\Subscriptions\SubscriptionApiController as MasterSubscriptionApiController;
+use App\Http\Controllers\Api\Master\Companies\CompanyBlockApiController;
 
 // Admin
 use App\Http\Controllers\Api\Admin\Auth\RegisterApiController;
 use App\Http\Controllers\Api\Admin\Auth\LoginApiController;
+use App\Http\Controllers\Api\Admin\Subscription\SubscriptionApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -77,6 +79,43 @@ Route::prefix('master')->group(function () {
         // Preços dos planos
         Route::apiResource('plan-price', PlanPricesApiController::class)
             ->names('master.plans.price');
+
+        // Assinaturas (gestão pelo Master)
+        Route::prefix('subscriptions')
+            ->name('subscriptions.')
+            ->group(function () {
+                Route::post('/{subscription}/courtesy', [MasterSubscriptionApiController::class, 'grantCourtesy'])
+                    ->name('courtesy.grant');
+
+                Route::post('/{subscription}/courtesy/extend', [MasterSubscriptionApiController::class, 'extendCourtesy'])
+                    ->name('courtesy.extend');
+
+                Route::post('/{subscription}/courtesy/revoke', [MasterSubscriptionApiController::class, 'revokeCourtesy'])
+                    ->name('courtesy.revoke');
+
+                Route::post('/{subscription}/suspend', [MasterSubscriptionApiController::class, 'suspend'])
+                    ->name('suspend');
+
+                Route::post('/{subscription}/unsuspend', [MasterSubscriptionApiController::class, 'unsuspend'])
+                    ->name('unsuspend');
+
+                Route::post('/{subscription}/payments/{payment}/confirm', [MasterSubscriptionApiController::class, 'confirmPayment'])
+                    ->name('payments.confirm');
+
+                Route::post('/{subscription}/swap', [MasterSubscriptionApiController::class, 'swap'])
+                    ->name('swap');
+            });
+
+        // Bloqueio de empresa (Master)
+        Route::prefix('companies')
+            ->name('companies.')
+            ->group(function () {
+                Route::post('/{company}/block', [CompanyBlockApiController::class, 'block'])
+                    ->name('block');
+
+                Route::post('/{company}/unblock', [CompanyBlockApiController::class, 'unblock'])
+                    ->name('unblock');
+            });
     });
 });
 
@@ -123,6 +162,36 @@ Route::prefix('admin')
 
         Route::post('/logout', [LoginApiController::class, 'destroy'])
             ->name('admin.logout');
+
+        // Assinatura — ações da empresa
+        Route::prefix('subscription')
+            ->name('subscription.')
+            ->middleware(['company.current', 'company.not_blocked'])
+            ->group(function () {
+                Route::post('/upgrade', [SubscriptionApiController::class, 'upgrade'])
+                    ->middleware('permission:laboratory_subscription_upgrade')
+                    ->name('upgrade');
+
+                Route::post('/downgrade', [SubscriptionApiController::class, 'downgrade'])
+                    ->middleware('permission:laboratory_subscription_downgrade')
+                    ->name('downgrade');
+
+                Route::post('/cancel-scheduled-downgrade', [SubscriptionApiController::class, 'cancelScheduledDowngrade'])
+                    ->middleware('permission:laboratory_subscription_downgrade')
+                    ->name('cancel-scheduled-downgrade');
+
+                Route::post('/cancel', [SubscriptionApiController::class, 'cancel'])
+                    ->middleware('permission:laboratory_subscription_cancel')
+                    ->name('cancel');
+
+                Route::post('/reactivate', [SubscriptionApiController::class, 'reactivate'])
+                    ->middleware('permission:laboratory_subscription_reactivate')
+                    ->name('reactivate');
+
+                Route::get('/payments', [SubscriptionApiController::class, 'payments'])
+                    ->middleware('permission:laboratory_subscription_payment_history')
+                    ->name('payments');
+            });
     });
 
 /*
@@ -130,7 +199,6 @@ Route::prefix('admin')
 | Usuário autenticado padrão
 |--------------------------------------------------------------------------
 */
-
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });

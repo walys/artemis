@@ -14,7 +14,7 @@
     // Inicializa os dados do usuário
     // Mantém a leitura original do contexto Inertia
     import { page } from '@inertiajs/svelte';
-
+    // console.log('page.props', page.props.auth);
     user = page.props?.auth?.user;
     userSettings = page.props?.auth?.userSettings ?? {};
 
@@ -51,7 +51,13 @@
             title: _('Visão geral'),
             icone: 'bi-grid-1x2',
             active: true,
-            url: '/master/dashboard',
+            url: '/admin/dashboard',
+        },
+        {
+            title: _('Minha assinatura'),
+            icone: 'bi-credit-card-2-front',
+            active: true,
+            url: '/admin/subscription',
         },
         // {
         //     title: _('Planos'),

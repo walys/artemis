@@ -43,16 +43,22 @@ class LaboratoryPermissionSeeder extends Seeder
                 ['code' => 'laboratory_documents_delete', 'name' => 'Excluir documentos'],
             ],
 
-            'laboratory_subscription' => [
+           'laboratory_subscription' => [
                 ['code' => 'laboratory_subscription_view', 'name' => 'Visualizar plano e assinatura'],
                 ['code' => 'laboratory_subscription_manage', 'name' => 'Gerenciar assinatura'],
                 ['code' => 'laboratory_subscription_payment_history', 'name' => 'Consultar histórico de pagamentos'],
+                ['code' => 'laboratory_subscription_upgrade', 'name' => 'Solicitar upgrade de plano'],
+                ['code' => 'laboratory_subscription_downgrade', 'name' => 'Solicitar downgrade de plano'],
+                ['code' => 'laboratory_subscription_cancel', 'name' => 'Cancelar assinatura'],
+                ['code' => 'laboratory_subscription_reactivate', 'name' => 'Reativar assinatura'],
+                ['code' => 'laboratory_subscription_payment_methods_manage', 'name' => 'Gerenciar formas de pagamento'],
             ],
 
             'laboratory_usage' => [
                 ['code' => 'laboratory_usage_view', 'name' => 'Visualizar consumo de recursos'],
                 ['code' => 'laboratory_usage_history', 'name' => 'Consultar histórico de consumo'],
             ],
+            
         ];
 
         foreach ($permissions as $featureCode => $items) {
