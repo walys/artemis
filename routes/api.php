@@ -81,41 +81,48 @@ Route::prefix('master')->group(function () {
             ->names('master.plans.price');
 
         // Assinaturas (gestão pelo Master)
-        Route::prefix('subscriptions')
-            ->name('subscriptions.')
-            ->group(function () {
-                Route::post('/{subscription}/courtesy', [MasterSubscriptionApiController::class, 'grantCourtesy'])
-                    ->name('courtesy.grant');
+        Route::prefix('subscriptions')->group(function () {
 
-                Route::post('/{subscription}/courtesy/extend', [MasterSubscriptionApiController::class, 'extendCourtesy'])
-                    ->name('courtesy.extend');
+            Route::get('/', [MasterSubscriptionApiController::class, 'index'])
+                ->name('master.subscriptions.api.index');
 
-                Route::post('/{subscription}/courtesy/revoke', [MasterSubscriptionApiController::class, 'revokeCourtesy'])
-                    ->name('courtesy.revoke');
+            Route::get('/{subscription}', [MasterSubscriptionApiController::class, 'show'])
+                ->name('master.subscriptions.api.show');
 
-                Route::post('/{subscription}/suspend', [MasterSubscriptionApiController::class, 'suspend'])
-                    ->name('suspend');
+            Route::post('/{subscription}/customize', [MasterSubscriptionApiController::class, 'customize'])
+                ->name('master.subscriptions.customize');
 
-                Route::post('/{subscription}/unsuspend', [MasterSubscriptionApiController::class, 'unsuspend'])
-                    ->name('unsuspend');
+            Route::post('/{subscription}/courtesy', [MasterSubscriptionApiController::class, 'grantCourtesy'])
+                ->name('master.subscriptions.courtesy.grant');
 
-                Route::post('/{subscription}/payments/{payment}/confirm', [MasterSubscriptionApiController::class, 'confirmPayment'])
-                    ->name('payments.confirm');
+            Route::post('/{subscription}/courtesy/extend', [MasterSubscriptionApiController::class, 'extendCourtesy'])
+                ->name('master.subscriptions.courtesy.extend');
 
-                Route::post('/{subscription}/swap', [MasterSubscriptionApiController::class, 'swap'])
-                    ->name('swap');
-            });
+            Route::post('/{subscription}/courtesy/revoke', [MasterSubscriptionApiController::class, 'revokeCourtesy'])
+                ->name('master.subscriptions.courtesy.revoke');
+
+            Route::post('/{subscription}/suspend', [MasterSubscriptionApiController::class, 'suspend'])
+                ->name('master.subscriptions.suspend');
+
+            Route::post('/{subscription}/unsuspend', [MasterSubscriptionApiController::class, 'unsuspend'])
+                ->name('master.subscriptions.unsuspend');
+
+            Route::post('/{subscription}/payments/{payment}/confirm', [MasterSubscriptionApiController::class, 'confirmPayment'])
+                ->name('master.subscriptions.payments.confirm');
+
+            Route::post('/{subscription}/swap', [MasterSubscriptionApiController::class, 'swap'])
+                ->name('master.subscriptions.swap');
+        });
 
         // Bloqueio de empresa (Master)
-        Route::prefix('companies')
-            ->name('companies.')
-            ->group(function () {
-                Route::post('/{company}/block', [CompanyBlockApiController::class, 'block'])
-                    ->name('block');
+        Route::prefix('companies')->group(function () {
 
-                Route::post('/{company}/unblock', [CompanyBlockApiController::class, 'unblock'])
-                    ->name('unblock');
-            });
+            Route::post('/{company}/block', [CompanyBlockApiController::class, 'block'])
+                ->name('master.companies.block');
+
+            Route::post('/{company}/unblock', [CompanyBlockApiController::class, 'unblock'])
+                ->name('master.companies.unblock');
+        });
     });
 });
 

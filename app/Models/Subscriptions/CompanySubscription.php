@@ -41,6 +41,14 @@ class CompanySubscription extends Model
         'first_billing_adjustment_applied',
         'billing_day',
         'billing_day_defined_at',
+        'max_exams',
+        'max_laboratories',
+        'max_users',
+        'max_branches',
+        'reports',
+        'financial_management',
+        'custom_branding',
+        'data_export',
     ];
 
     protected function casts(): array
@@ -62,6 +70,14 @@ class CompanySubscription extends Model
             'first_billing_adjustment_applied' => 'boolean',
             'billing_day' => 'integer',
             'billing_day_defined_at' => 'datetime',
+            'max_exams' => 'integer',
+            'max_laboratories' => 'integer',
+            'max_users' => 'integer',
+            'max_branches' => 'integer',
+            'reports' => 'boolean',
+            'financial_management' => 'boolean',
+            'custom_branding' => 'boolean',
+            'data_export' => 'boolean',
         ];
     }
 

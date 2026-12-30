@@ -32,6 +32,7 @@ class SubscriptionRegistrationService
         $plan = Plan::query()
             ->whereKey($planId)
             ->where('is_active', true)
+            ->with('features')
             ->first();
 
         if (! $plan) {
@@ -55,6 +56,7 @@ class SubscriptionRegistrationService
         }
 
         $isFree = strtolower($plan->code) === 'free';
+        $features = $plan->features;
 
         $startedAt = Carbon::instance(
             \DateTime::createFromInterface($registeredAt)
@@ -84,6 +86,17 @@ class SubscriptionRegistrationService
             'currency' => $price->currency,
             'billing_interval' => $price->billing_interval,
             'amount' => $price->amount,
+
+            // Limites e features absorvidos do plan_features (snapshot no cadastro)
+            'max_exams' => (int) ($features?->max_exams ?? 0),
+            'max_laboratories' => (int) ($features?->max_laboratories ?? 0),
+            'max_users' => (int) ($features?->max_users ?? 0),
+            'max_branches' => (int) ($features?->max_branches ?? 0),
+            'reports' => (bool) ($features?->reports ?? false),
+            'financial_management' => (bool) ($features?->financial_management ?? false),
+            'custom_branding' => (bool) ($features?->custom_branding ?? false),
+            'data_export' => (bool) ($features?->data_export ?? false),
+
             'status' => $isFree
                 ? SubscriptionStatus::Active
                 : SubscriptionStatus::Trialing,
@@ -142,12 +155,6 @@ class SubscriptionRegistrationService
 
     /**
      * Cria a primeira cobrança proporcional do plano pago.
-     *
-     * - dias_do_ciclo = period_end - started_at (dias corridos)
-     * - dias_de_teste = trial_ends_at - started_at (14)
-     * - dias_pagos = dias_do_ciclo - dias_de_teste
-     * - valor = round(amount * dias_pagos / dias_do_ciclo) — regra 56
-     * - due_at = period_end (fim do primeiro ciclo)
      */
     private function createFirstProportionalCharge(
         CompanySubscription $subscription,
@@ -160,7 +167,6 @@ class SubscriptionRegistrationService
         $diasDeTeste = $startedAt->diffInDays($trialEndsAt);
         $diasPagos = max(0, $diasDoCiclo - $diasDeTeste);
 
-        // Regra 56: cálculo decimal, arredondamento monetário final
         $amount = $diasDoCiclo > 0
             ? (int) round($subscription->amount * $diasPagos / $diasDoCiclo)
             : $subscription->amount;

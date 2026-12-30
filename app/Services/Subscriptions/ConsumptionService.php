@@ -2,11 +2,8 @@
 
 namespace App\Services\Subscriptions;
 
-use App\Enums\Subscriptions\AuditOrigin;
-use App\Enums\Subscriptions\SubscriptionEventType;
 use App\Models\Plans\CompanyPlanOverride;
 use App\Models\Subscriptions\CompanySubscription;
-use App\Models\Subscriptions\SubscriptionAuditLog;
 use App\Models\Subscriptions\SubscriptionConsumption;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -14,9 +11,6 @@ use Illuminate\Validation\ValidationException;
 
 class ConsumptionService
 {
-    /**
-     * Métricas suportadas (regras 86–89).
-     */
     public const METRICS = [
         'max_exams',
         'max_users',
@@ -25,10 +19,7 @@ class ConsumptionService
     ];
 
     /**
-     * Retorna o limite efetivo da métrica para a assinatura,
-     * considerando o plano e os overrides (regra 84).
-     *
-     * -1 = ilimitado (convenção do seu schema de plan_features).
+     * Limite efetivo: override > coluna da assinatura (snapshot) > plan_features.
      */
     public function effectiveLimit(
         CompanySubscription $subscription,
@@ -36,7 +27,7 @@ class ConsumptionService
     ): int {
         $this->assertMetric($metric);
 
-        // Override tem prioridade sobre o plano (regra 84)
+        // 1) Override (prioridade máxima — regra 84)
         $override = CompanyPlanOverride::query()
             ->where('company_subscription_id', $subscription->id)
             ->where('override_key', $metric)
@@ -45,7 +36,6 @@ class ConsumptionService
         if ($override !== null) {
             $value = $override->override_value;
 
-            // override_value é JSON; pode ser int direto ou array com 'value'
             if (is_array($value) && array_key_exists('value', $value)) {
                 return (int) $value['value'];
             }
@@ -53,8 +43,15 @@ class ConsumptionService
             return (int) $value;
         }
 
-        // Limite do plano
-        $features = $subscription->plan->features;
+        // 2) Snapshot da assinatura (absorvido do plan_features no cadastro/swap)
+        $snapshot = $subscription->{$metric} ?? null;
+
+        if ($snapshot !== null) {
+            return (int) $snapshot;
+        }
+
+        // 3) Fallback: plan_features atual
+        $features = $subscription->plan?->features;
 
         if ($features === null) {
             return 0;
@@ -63,9 +60,6 @@ class ConsumptionService
         return (int) ($features->{$metric} ?? 0);
     }
 
-    /**
-     * Retorna o consumo atual da métrica no ciclo vigente (regra 94).
-     */
     public function currentConsumption(
         CompanySubscription $subscription,
         string $metric
@@ -83,10 +77,6 @@ class ConsumptionService
         return $consumption?->consumed ?? 0;
     }
 
-    /**
-     * Retorna quanto ainda resta da franquia no ciclo vigente.
-     * -1 = ilimitado.
-     */
     public function remaining(
         CompanySubscription $subscription,
         string $metric
@@ -102,10 +92,6 @@ class ConsumptionService
         return max(0, $limit - $consumed);
     }
 
-    /**
-     * Verifica se a assinatura pode consumir +1 da métrica (regra 81, 85).
-     * Lança ValidationException se não puder.
-     */
     public function assertCanConsume(
         CompanySubscription $subscription,
         string $metric,
@@ -114,7 +100,7 @@ class ConsumptionService
         $limit = $this->effectiveLimit($subscription, $metric);
 
         if ($limit === -1) {
-            return; // ilimitado
+            return;
         }
 
         $consumed = $this->currentConsumption($subscription, $metric);
@@ -130,10 +116,6 @@ class ConsumptionService
         }
     }
 
-    /**
-     * Consome +amount da métrica (regra 81, 85).
-     * Valida antes; se não puder, lança ValidationException.
-     */
     public function consume(
         CompanySubscription $subscription,
         string $metric,
@@ -180,10 +162,6 @@ class ConsumptionService
         });
     }
 
-    /**
-     * Libera -amount da métrica (regra 90 — inativação deixa de consumir).
-     * Não deixa o contador negativo.
-     */
     public function release(
         CompanySubscription $subscription,
         string $metric,
@@ -228,25 +206,11 @@ class ConsumptionService
         });
     }
 
-    /**
-     * Reseta o consumo de todas as métricas no início de um novo ciclo
-     * (regra 93 — sem acúmulo). Chamado pelo RenewalService quando
-     * o ciclo mensal vira.
-     */
     public function resetForNewCycle(CompanySubscription $subscription): void
     {
-        // Não apaga histórico (regra 91); apenas garante que o novo ciclo
-        // comece do zero (o registro do novo ciclo é criado sob demanda
-        // no primeiro consume()). Nada a fazer aqui além de registrar
-        // o evento de auditoria, se desejado.
-        //
-        // Mantido como método explícito para o RenewalService chamar
-        // e para deixar claro o ponto de virada de ciclo.
+        // no-op: o novo ciclo é criado sob demanda no primeiro consume()
     }
 
-    /**
-     * Lista o histórico de consumo de uma métrica (regra 91).
-     */
     public function history(
         CompanySubscription $subscription,
         string $metric,
@@ -262,12 +226,6 @@ class ConsumptionService
             ->get();
     }
 
-    /**
-     * Retorna o ciclo vigente da assinatura (regra 94).
-     * Mensal, ancorado no dia de início da vigência (current_period_start).
-     *
-     * Ex.: vigência começou em 16/12 → ciclos: 16/12–15/01, 16/01–15/02, ...
-     */
     public function currentCycle(CompanySubscription $subscription): array
     {
         $anchor = $subscription->current_period_start
@@ -276,17 +234,13 @@ class ConsumptionService
 
         $now = Carbon::now();
 
-        // Se o now é anterior ao anchor (não deveria acontecer), usa o anchor
         if ($now->lt($anchor)) {
             $cycleStart = $anchor->copy();
         } else {
-            // Quantos meses se passaram desde o anchor
             $monthsDiff = $anchor->diffInMonths($now);
 
             $cycleStart = $anchor->copy()->addMonthsNoOverflow($monthsDiff);
 
-            // Se o cycleStart calculado for depois do now (por causa de
-            // arredondamento de mês), volta um mês
             if ($cycleStart->gt($now)) {
                 $cycleStart = $anchor->copy()->addMonthsNoOverflow($monthsDiff - 1);
             }

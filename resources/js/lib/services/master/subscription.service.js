@@ -1,75 +1,43 @@
-import api from '$lib/axios';
+import { crud } from "$lib/crud/crud.js";
 
 export const masterSubscriptionService = {
     async grantCourtesy(subscriptionId, payload) {
-        const response = await api.post(
-            `/api/master/subscriptions/${subscriptionId}/courtesy`,
-            payload
-        );
-        return response.data;
+        return await crud.post(`/api/master/subscriptions/${subscriptionId}/courtesy`, payload);
     },
 
     async extendCourtesy(subscriptionId, payload) {
-        const response = await api.post(
-            `/api/master/subscriptions/${subscriptionId}/courtesy/extend`,
-            payload
-        );
-        return response.data;
+        return await crud.post(`/api/master/subscriptions/${subscriptionId}/courtesy/extend`, payload);
     },
 
     async revokeCourtesy(subscriptionId, payload) {
-        const response = await api.post(
-            `/api/master/subscriptions/${subscriptionId}/courtesy/revoke`,
-            payload
-        );
-        return response.data;
+        return await crud.post(`/api/master/subscriptions/${subscriptionId}/courtesy/revoke`, payload);
     },
 
     async suspend(subscriptionId, payload) {
-        const response = await api.post(
-            `/api/master/subscriptions/${subscriptionId}/suspend`,
-            payload
-        );
-        return response.data;
+        return await crud.post(`/api/master/subscriptions/${subscriptionId}/suspend`, payload);
     },
 
     async unsuspend(subscriptionId, payload) {
-        const response = await api.post(
-            `/api/master/subscriptions/${subscriptionId}/unsuspend`,
-            payload
-        );
-        return response.data;
+        return await crud.post(`/api/master/subscriptions/${subscriptionId}/unsuspend`, payload);
     },
 
     async confirmPayment(subscriptionId, paymentId, payload = {}) {
-        const response = await api.post(
-            `/api/master/subscriptions/${subscriptionId}/payments/${paymentId}/confirm`,
-            payload
-        );
-        return response.data;
+        return await crud.post(`/api/master/subscriptions/${subscriptionId}/payments/${paymentId}/confirm`, payload);
     },
 
     async swap(subscriptionId, payload) {
-        const response = await api.post(
-            `/api/master/subscriptions/${subscriptionId}/swap`,
-            payload
-        );
-        return response.data;
+        return await crud.post(`/api/master/subscriptions/${subscriptionId}/swap`, payload);
     },
 
     async blockCompany(companyId, payload) {
-        const response = await api.post(
-            `/api/master/companies/${companyId}/block`,
-            payload
-        );
-        return response.data;
+        return await crud.post(`/api/master/companies/${companyId}/block`, payload);
     },
 
     async unblockCompany(companyId, payload) {
-        const response = await api.post(
-            `/api/master/companies/${companyId}/unblock`,
-            payload
-        );
-        return response.data;
+        return await crud.post(`/api/master/companies/${companyId}/unblock`, payload);
+    },
+
+    async customize(subscriptionId, payload) {
+        return await crud.post(`/api/master/subscriptions/${subscriptionId}/customize`, payload);
     },
 };

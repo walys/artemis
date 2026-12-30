@@ -34,6 +34,9 @@ enum SubscriptionEventType: string
     case CreditApplied = 'credit.applied';
     case CreditGenerated = 'credit.generated';
     case SubscriptionPastDue = 'subscription.past_due';
+    case SubscriptionCustomized = 'subscription.customized';
+
+    case PaymentUpdated = 'payment.updated';
 
     public function label(): string
     {
@@ -63,6 +66,7 @@ enum SubscriptionEventType: string
             self::CreditApplied => __('Crédito aplicado'),
             self::CreditGenerated => __('Crédito gerado'),
             self::SubscriptionPastDue => __('Assinatura em atraso'),
+            self::SubscriptionCustomized => __('Assinatura personalizada'),
         };
     }
 }

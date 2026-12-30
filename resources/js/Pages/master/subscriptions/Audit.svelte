@@ -1,13 +1,17 @@
 <script>
     import { _ } from "$lib/lang/lang.js";
+    import Layout from "$components/landing-master/Layout.svelte";
     import { Link } from '@inertiajs/svelte';
     import { route } from 'ziggy-js';
-    import Layout from "$components/landing-master/Layout.svelte";
+    import Form from "$master/subscriptions/Form.svelte";
 
     let { subscription = null, logs = [] } = $props();
 
     let breadcrumb = _("Auditoria da assinatura");
-    let icon = 'bi-shield-check';
+    let icon = 'bi bi-shield-check';
+
+    let showModal = $state(false);
+    let actionIcon = $state('bi bi-lightning-charge');
 
     function formatDateTime(iso) {
         if (!iso) return '-';
@@ -26,130 +30,93 @@
     }
 </script>
 
-<svelte:head>
-    <title>{breadcrumb} | Artemis</title>
-</svelte:head>
-
 <Layout {breadcrumb}>
     <section class="dashboard-section">
+        <div class="card p-3">
 
-        <!-- Cabeçalho -->
-        <div class="row g-3">
-            <div class="col-12">
-                <article class="shortcut-card">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                <h5 class="mb-0 d-flex align-items-center gap-2">
                     <div class="shortcut-icon">
                         <i class={icon}></i>
                     </div>
-                    <div class="shortcut-content">
-                        <h3>{_("Auditoria da assinatura")} #{subscription?.id}</h3>
-                        <p>{subscription?.company?.name ?? '-'} — {subscription?.plan?.name ?? '-'}</p>
-                    </div>
-                    <div class="ms-auto">
-                        <Link href={route('master.subscriptions.show', subscription?.id)} class="btn btn-light">
-                            <i class="bi bi-arrow-left me-1"></i>
-                            {_("Voltar")}
-                        </Link>
-                    </div>
-                </article>
-            </div>
-        </div>
+                    {breadcrumb} #{subscription?.id}
+                </h5>
 
-        <!-- Logs -->
-        <div class="row g-3 mt-2">
-            <div class="col-12">
-                <div class="card p-3">
-                    {#if logs.length === 0}
-                        <div class="text-center text-muted py-4">
-                            <i class="bi bi-shield-check fs-3 d-block mb-2"></i>
-                            {_("Nenhum evento de auditoria registrado.")}
-                        </div>
-                    {:else}
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>{_("Data")}</th>
-                                        <th>{_("Evento")}</th>
-                                        <th>{_("Origem")}</th>
-                                        <th>{_("Responsável")}</th>
-                                        <th>{_("Justificativa")}</th>
-                                        <th>{_("Detalhes")}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {#each logs as log (log.id)}
-                                        <tr>
-                                            <td class="small text-nowrap">{formatDateTime(log.created_at)}</td>
-                                            <td>
-                                                <span class="badge bg-light text-dark">
-                                                    {log.event_type}
-                                                </span>
-                                            </td>
-                                            <td class="small">{log.origin}</td>
-                                            <td class="small">
-                                                {#if log.user_master_id}
-                                                    Master #{log.user_master_id}
-                                                {:else if log.user_id}
-                                                    User #{log.user_id}
-                                                {:else}
-                                                    -
-                                                {/if}
-                                            </td>
-                                            <td class="small">{log.justification ?? '-'}</td>
-                                            <td class="small">
-                                                <details>
-                                                    <summary>{_("Ver")}</summary>
-                                                    <pre class="mb-0 small">{jsonSummary(log.metadata)}</pre>
-                                                </details>
-                                            </td>
-                                        </tr>
-                                    {/each}
-                                </tbody>
-                            </table>
-                        </div>
-                    {/if}
+                <div class="d-flex gap-2">
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        onclick={() => (showModal = true)}
+                    >
+                        <i class="bi bi-lightning-charge me-1"></i>
+                        {_("Ações")}
+                    </button>
+
+                    <Link href={route('master.subscriptions.index')} class="btn btn-light">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        {_("Voltar")}
+                    </Link>
                 </div>
             </div>
-        </div>
 
+            {#if logs.length === 0}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-shield-check fs-3 d-block mb-2"></i>
+                    {_("Nenhum evento de auditoria registrado.")}
+                </div>
+            {:else}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>{_("Data")}</th>
+                                <th>{_("Evento")}</th>
+                                <th>{_("Origem")}</th>
+                                <th>{_("Responsável")}</th>
+                                <th>{_("Justificativa")}</th>
+                                <th>{_("Detalhes")}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {#each logs as log (log.id)}
+                                <tr>
+                                    <td class="small text-nowrap">{formatDateTime(log.created_at)}</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            {log.event_label ?? log.event_type}
+                                        </span>
+                                    </td>
+                                    <td class="small">{log.origin_label ?? log.origin}</td>
+                                    <td class="small">
+                                        {#if log.user_master_id}
+                                            Master #{log.user_master_id}
+                                        {:else if log.user_id}
+                                            User #{log.user_id}
+                                        {:else}
+                                            -
+                                        {/if}
+                                    </td>
+                                    <td class="small">{log.justification ?? '-'}</td>
+                                    <td class="small">
+                                        <details>
+                                            <summary>{_("Ver")}</summary>
+                                            <pre class="mb-0 small">{jsonSummary(log.metadata)}</pre>
+                                        </details>
+                                    </td>
+                                </tr>
+                            {/each}
+                        </tbody>
+                    </table>
+                </div>
+            {/if}
+
+        </div>
     </section>
 </Layout>
 
-<style>
-    .shortcut-card {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        padding: 1.5rem;
-        border: 1px solid #d5e3ed;
-        border-radius: 16px;
-        background: #fff;
-        flex-wrap: wrap;
-    }
-
-    .shortcut-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: #e8f0f8;
-        color: #2e6b8a;
-        font-size: 1.4rem;
-        flex-shrink: 0;
-    }
-
-    .shortcut-content h3 {
-        margin: 0 0 0.25rem;
-        color: #1f3442;
-        font-size: 1.15rem;
-        font-weight: 700;
-    }
-
-    .shortcut-content p {
-        margin: 0;
-        color: #63798a;
-        font-size: 0.9rem;
-    }
-</style>
+<Form
+    bind:showModal={showModal}
+    bind:icon={actionIcon}
+    id={subscription?.id ?? null}
+    onClosed={() => {}}
+/>

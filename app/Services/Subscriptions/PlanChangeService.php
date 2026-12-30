@@ -22,15 +22,6 @@ class PlanChangeService
         private SubscriptionActivationService $activation,
     ) {}
 
-    /**
-     * Upgrade de plano (regras 25–28, 53–59, P1).
-     *
-     * - Calcula o valor proporcional do período restante.
-     * - Se positivo: cria cobrança pending; ativação após confirmação.
-     * - Se zero/negativo: aplica imediatamente; crédito vai para credit_balance.
-     * - Preserva a data de renovação (regra 28).
-     * - Cancela downgrade agendado, se houver (regra 29.2).
-     */
     public function upgrade(
         CompanySubscription $subscription,
         int $newPlanId,
@@ -51,6 +42,7 @@ class PlanChangeService
         ) {
             $newPlan = $this->resolvePlan($newPlanId);
             $newPrice = $this->resolvePrice($newPlan->id, $newPlanPriceId);
+            $newFeatures = $newPlan->features;
 
             if ($subscription->plan_id === $newPlan->id) {
                 throw ValidationException::withMessages([
@@ -99,13 +91,21 @@ class PlanChangeService
                 ]);
             }
 
-            // Aplica o novo plano (dados comerciais)
-            // A data de renovação é preservada (regra 28)
+            // Aplica o novo plano (dados comerciais + limites/features do novo plano)
             $subscription->update([
                 'plan_id' => $newPlan->id,
                 'currency' => $newPrice->currency,
                 'billing_interval' => $newPrice->billing_interval,
                 'amount' => $newPrice->amount,
+
+                'max_exams' => (int) ($newFeatures?->max_exams ?? 0),
+                'max_laboratories' => (int) ($newFeatures?->max_laboratories ?? 0),
+                'max_users' => (int) ($newFeatures?->max_users ?? 0),
+                'max_branches' => (int) ($newFeatures?->max_branches ?? 0),
+                'reports' => (bool) ($newFeatures?->reports ?? false),
+                'financial_management' => (bool) ($newFeatures?->financial_management ?? false),
+                'custom_branding' => (bool) ($newFeatures?->custom_branding ?? false),
+                'data_export' => (bool) ($newFeatures?->data_export ?? false),
             ]);
 
             SubscriptionAuditLog::create([
@@ -190,10 +190,6 @@ class PlanChangeService
         });
     }
 
-    /**
-     * Downgrade de plano (regras 29–31, P2).
-     * Agenda para o fim do período vigente. Não aplica agora.
-     */
     public function downgrade(
         CompanySubscription $subscription,
         int $newPlanId,
@@ -261,9 +257,6 @@ class PlanChangeService
         });
     }
 
-    /**
-     * Cancela downgrade agendado (regra 18 / 29.2).
-     */
     public function cancelScheduledDowngrade(
         CompanySubscription $subscription,
         AuditOrigin $origin,
@@ -313,10 +306,6 @@ class PlanChangeService
         });
     }
 
-    /**
-     * Aplica o downgrade agendado (chamado pelo RenewalService
-     * quando o período vigente termina).
-     */
     public function applyScheduledDowngrade(
         CompanySubscription $subscription,
     ): CompanySubscription {
@@ -326,6 +315,7 @@ class PlanChangeService
             }
 
             $newPlan = $this->resolvePlan($subscription->downgrade_plan_id);
+            $newFeatures = $newPlan->features;
 
             $newPrice = PlanPrice::query()
                 ->where('plan_id', $newPlan->id)
@@ -350,6 +340,14 @@ class PlanChangeService
             $subscription->update([
                 'plan_id' => $newPlan->id,
                 'amount' => $newPrice->amount,
+                'max_exams' => (int) ($newFeatures?->max_exams ?? 0),
+                'max_laboratories' => (int) ($newFeatures?->max_laboratories ?? 0),
+                'max_users' => (int) ($newFeatures?->max_users ?? 0),
+                'max_branches' => (int) ($newFeatures?->max_branches ?? 0),
+                'reports' => (bool) ($newFeatures?->reports ?? false),
+                'financial_management' => (bool) ($newFeatures?->financial_management ?? false),
+                'custom_branding' => (bool) ($newFeatures?->custom_branding ?? false),
+                'data_export' => (bool) ($newFeatures?->data_export ?? false),
                 'downgrade_plan_id' => null,
                 'downgrade_scheduled_at' => null,
             ]);
@@ -435,6 +433,7 @@ class PlanChangeService
         $plan = Plan::query()
             ->whereKey($planId)
             ->where('is_active', true)
+            ->with('features')
             ->first();
 
         if (! $plan) {

@@ -20,44 +20,50 @@ class SubscriptionSwapService
 {
     public function __construct(
         private SubscriptionActivationService $activation,
+        private PaymentService $payment,
     ) {}
 
     /**
      * Troca a assinatura responsável da empresa por uma nova (P4, regra 34.1).
      *
-     * - Cria uma nova assinatura com o plano/preço informados.
-     * - Encerra a assinatura anterior no mesmo instante.
-     * - Vincula as duas (replaces_subscription_id / replaced_by_subscription_id).
-     * - A nova nasce active (ou trialing, se grantTrial = true).
-     * - A empresa nunca fica sem assinatura responsável (regra 34).
-     * - Auditoria completa (regra 104).
+     * - O plano e a periodicidade são escolhidos; o valor/currency vêm do PlanPrice
+     *   do plano na periodicidade escolhida (moeda da assinatura atual).
+     * - Os limites/features são copiados do plan_features do novo plano (snapshot).
+     * - Cria a cobrança proporcional do primeiro ciclo da nova assinatura:
+     *   - Se grantTrial: desconta os 14 dias de teste (proporcional do fim do teste ao fim do ciclo).
+     *   - Se não grantTrial: cobra o ciclo cheio (now → fim do ciclo).
+     *   - due_at = fim do primeiro ciclo; is_first_billing = true.
+     * - Encerra a anterior, vincula as duas, audita, ativa a nova.
      *
-     * @param bool $grantTrial Conceder teste de 14 dias na nova assinatura
-     *                         (exceção do Master — regra 38). Padrão: false (regra 37).
+     * @param string|null $billingInterval 'monthly'|'yearly' (opcional; se null, usa o da assinatura atual)
      */
     public function swap(
         CompanySubscription $current,
         int $newPlanId,
-        int $newPlanPriceId,
         AuditOrigin $origin,
         ?User $user = null,
         ?UserMaster $master = null,
         ?string $justification = null,
         bool $grantTrial = false,
+        ?string $billingInterval = null,
     ): CompanySubscription {
         return DB::transaction(function () use (
             $current,
             $newPlanId,
-            $newPlanPriceId,
             $origin,
             $user,
             $master,
             $justification,
-            $grantTrial
+            $grantTrial,
+            $billingInterval
         ) {
-            // Só troca assinatura que está acessível ou pending
-            // (não troca assinatura já encerrada/terminal)
-            if ($current->status->isTerminal()) {
+            // Trava a linha da assinatura atual para evitar corrida
+            $current = CompanySubscription::query()
+                ->whereKey($current->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($current->ended_at !== null || $current->status->isTerminal()) {
                 throw ValidationException::withMessages([
                     'status' => [
                         'Não é possível trocar uma assinatura já encerrada. Use a recontratação (regra 36).',
@@ -66,46 +72,73 @@ class SubscriptionSwapService
             }
 
             $newPlan = $this->resolvePlan($newPlanId);
-            $newPrice = $this->resolvePrice($newPlan->id, $newPlanPriceId);
+            $newFeatures = $newPlan->features;
+
+            $finalBillingInterval = $billingInterval ?? $current->billing_interval;
+
+            // Resolve o PlanPrice do plano na moeda da assinatura atual + periodicidade escolhida
+            $newPrice = PlanPrice::query()
+                ->where('plan_id', $newPlan->id)
+                ->where('currency', $current->currency)
+                ->where('billing_interval', $finalBillingInterval)
+                ->where('is_active', true)
+                ->first();
+
+            if (! $newPrice) {
+                throw ValidationException::withMessages([
+                    'billing_interval' => [
+                        'Não há preço ativo para este plano na periodicidade selecionada.',
+                    ],
+                ]);
+            }
+
+            $currency = $newPrice->currency;
+            $finalAmount = $newPrice->amount;
 
             $now = Carbon::now();
 
-            // Fim do primeiro ciclo da nova assinatura
             $firstCycleEnd = CycleCalendar::nextCycleEnd(
                 $now,
-                $newPrice->billing_interval,
+                $finalBillingInterval,
                 $now->day
             );
 
-            // Teste opcional (regra 38 — exceção do Master)
             $trialEndsAt = $grantTrial
                 ? $now->copy()->addDays(14)
                 : null;
 
-            // Período vigente da nova assinatura
             $periodStart = $grantTrial ? $trialEndsAt : $now;
             $periodEnd = $firstCycleEnd;
 
-            // 1) Encerra a assinatura anterior
+            // Encerra a anterior — save() garante a persistência do enum
             $previousStatus = $current->status;
             $endedStatus = $previousStatus === SubscriptionStatus::Trialing
                 ? SubscriptionStatus::Expired
                 : SubscriptionStatus::Canceled;
 
-            $current->update([
-                'status' => $endedStatus,
-                'ended_at' => $now,
-                'cancel_at_period_end' => false,
-            ]);
+            $current->status = $endedStatus;
+            $current->ended_at = $now;
+            $current->cancel_at_period_end = false;
+            $current->save();
 
-            // 2) Cria a nova assinatura
+            // Cria a nova (snapshot dos limites/features do novo plano)
             $new = CompanySubscription::create([
                 'company_id' => $current->company_id,
                 'plan_id' => $newPlan->id,
                 'replaces_subscription_id' => $current->id,
-                'currency' => $newPrice->currency,
-                'billing_interval' => $newPrice->billing_interval,
-                'amount' => $newPrice->amount,
+                'currency' => $currency,
+                'billing_interval' => $finalBillingInterval,
+                'amount' => $finalAmount,
+
+                'max_exams' => (int) ($newFeatures?->max_exams ?? 0),
+                'max_laboratories' => (int) ($newFeatures?->max_laboratories ?? 0),
+                'max_users' => (int) ($newFeatures?->max_users ?? 0),
+                'max_branches' => (int) ($newFeatures?->max_branches ?? 0),
+                'reports' => (bool) ($newFeatures?->reports ?? false),
+                'financial_management' => (bool) ($newFeatures?->financial_management ?? false),
+                'custom_branding' => (bool) ($newFeatures?->custom_branding ?? false),
+                'data_export' => (bool) ($newFeatures?->data_export ?? false),
+
                 'status' => $grantTrial
                     ? SubscriptionStatus::Trialing
                     : SubscriptionStatus::Active,
@@ -118,12 +151,10 @@ class SubscriptionSwapService
                 'billing_day_defined_at' => $now,
             ]);
 
-            // 3) Vincula a anterior à nova
-            $current->update([
-                'replaced_by_subscription_id' => $new->id,
-            ]);
+            $current->replaced_by_subscription_id = $new->id;
+            $current->save();
 
-            // 4) Auditoria — encerramento da anterior
+            // Auditoria — encerramento da anterior
             SubscriptionAuditLog::create([
                 'company_id' => $current->company_id,
                 'company_subscription_id' => $current->id,
@@ -148,7 +179,7 @@ class SubscriptionSwapService
                 ],
             ]);
 
-            // 5) Auditoria — criação da nova
+            // Auditoria — criação da nova
             SubscriptionAuditLog::create([
                 'company_id' => $new->company_id,
                 'company_subscription_id' => $new->id,
@@ -157,6 +188,9 @@ class SubscriptionSwapService
                 'new_state' => [
                     'status' => $new->status->value,
                     'plan_id' => $newPlan->id,
+                    'amount' => $finalAmount,
+                    'currency' => $currency,
+                    'billing_interval' => $finalBillingInterval,
                     'trial_ends_at' => optional($new->trial_ends_at)->toIso8601String(),
                     'current_period_start' => $new->current_period_start->toIso8601String(),
                     'current_period_end' => $new->current_period_end->toIso8601String(),
@@ -172,7 +206,7 @@ class SubscriptionSwapService
                 ],
             ]);
 
-            // 6) Ativa a nova (idempotente — regra 9)
+            // Ativa a nova (idempotente — regra 9)
             $new = $this->activation->activate(
                 subscription: $new,
                 operationId: 'swap:'.$current->id.':'.$new->id,
@@ -182,8 +216,64 @@ class SubscriptionSwapService
                 justification: $justification ?? 'Ativação após troca de assinatura.',
             );
 
+            // Cobrança proporcional do primeiro ciclo da nova assinatura
+            $this->createFirstProportionalCharge(
+                subscription: $new,
+                startedAt: $now,
+                trialEndsAt: $trialEndsAt,
+                periodStart: $periodStart,
+                periodEnd: $periodEnd,
+            );
+
             return $new->fresh();
         });
+    }
+
+    /**
+     * Cria a cobrança proporcional do primeiro ciclo da nova assinatura.
+     *
+     * - dias_do_ciclo = period_end - started_at (dias corridos)
+     * - dias_de_teste = trial_ends_at - started_at (14, se grantTrial) ou 0
+     * - dias_pagos = dias_do_ciclo - dias_de_teste
+     * - valor = round(amount * dias_pagos / dias_do_ciclo) — regra 56
+     * - due_at = period_end (fim do primeiro ciclo)
+     * - is_first_billing = true
+     */
+    private function createFirstProportionalCharge(
+        CompanySubscription $subscription,
+        Carbon $startedAt,
+        ?Carbon $trialEndsAt,
+        Carbon $periodStart,
+        Carbon $periodEnd,
+    ): void {
+        $diasDoCiclo = $startedAt->diffInDays($periodEnd);
+        $diasDeTeste = $trialEndsAt
+            ? $startedAt->diffInDays($trialEndsAt)
+            : 0;
+        $diasPagos = max(0, $diasDoCiclo - $diasDeTeste);
+
+        $amount = $diasDoCiclo > 0
+            ? (int) round($subscription->amount * $diasPagos / $diasDoCiclo)
+            : $subscription->amount;
+
+        $this->payment->createCharge(
+            subscription: $subscription,
+            operationId: 'swap-charge:'.$subscription->id,
+            dueAt: $periodEnd,
+            amount: $amount,
+            periodStart: $periodStart,
+            periodEnd: $periodEnd,
+            isFirstBilling: true,
+            billingAdjustmentDays: $diasDeTeste,
+            metadata: [
+                'swap' => true,
+                'dias_do_ciclo' => $diasDoCiclo,
+                'dias_de_teste' => $diasDeTeste,
+                'dias_pagos' => $diasPagos,
+                'amount_cheio' => $subscription->amount,
+                'amount_proporcional' => $amount,
+            ],
+        );
     }
 
     private function resolvePlan(int $planId): Plan
@@ -191,6 +281,7 @@ class SubscriptionSwapService
         $plan = Plan::query()
             ->whereKey($planId)
             ->where('is_active', true)
+            ->with('features')
             ->first();
 
         if (! $plan) {
@@ -200,24 +291,5 @@ class SubscriptionSwapService
         }
 
         return $plan;
-    }
-
-    private function resolvePrice(int $planId, int $priceId): PlanPrice
-    {
-        $price = PlanPrice::query()
-            ->whereKey($priceId)
-            ->where('plan_id', $planId)
-            ->where('is_active', true)
-            ->first();
-
-        if (! $price) {
-            throw ValidationException::withMessages([
-                'plan_price_id' => [
-                    'O preço selecionado não está disponível para este plano.',
-                ],
-            ]);
-        }
-
-        return $price;
     }
 }
