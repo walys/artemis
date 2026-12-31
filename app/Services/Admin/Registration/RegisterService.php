@@ -4,6 +4,8 @@ namespace App\Services\Admin\Registration;
 
 use App\Models\Settings\Country;
 use App\Models\Companies\Company;
+use App\Models\Companies\CompanyUser;
+use App\Models\Companies\Filial;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -15,6 +17,7 @@ class RegisterService
         private CompanyRegistrationService $companyRegistration,
         private FilialRegistrationService $filialRegistration,
         private SubscriptionRegistrationService $subscriptionRegistration,
+        private RoleRegistrationService $roleRegistration,
     ) {}
 
     public function register(array $validated): Company
@@ -30,7 +33,7 @@ class RegisterService
             ->where('code', 'BRA')
             ->first();
 
-        if (!$country) {
+        if (! $country) {
             throw new RuntimeException(
                 'Não foi possível identificar o país padrão do cadastro.'
             );
@@ -57,7 +60,7 @@ class RegisterService
                 $documentType
             );
 
-            $this->filialRegistration->create(
+            $filial = $this->filialRegistration->create(
                 $company,
                 $country->id
             );
@@ -66,6 +69,30 @@ class RegisterService
                 $company,
                 $user
             );
+
+            // Cria as roles padrão da empresa (owner/admin/collaborator)
+            $roles = $this->roleRegistration->create($company);
+
+            // Pega o CompanyUser do owner (criado pelo attachOwner)
+            $companyUser = CompanyUser::query()
+                ->where('company_id', $company->id)
+                ->where('user_id', $user->id)
+                ->first();
+
+            if ($companyUser) {
+                // Atribui a role owner ao CompanyUser (company_user_roles)
+                $companyUser->roles()->sync([$roles['owner']->id]);
+
+                // Vincula o CompanyUser à filial matriz (company_user_branches)
+                $filialMatriz = Filial::query()
+                    ->where('company_id', $company->id)
+                    ->where('is_headquarters', true)
+                    ->first();
+
+                if ($filialMatriz) {
+                    $companyUser->filials()->sync([$filialMatriz->id]);
+                }
+            }
 
             $this->subscriptionRegistration->create(
                 $company,

@@ -1,6 +1,6 @@
 <script>
     import { _ } from '$lib/lang/lang.js';
-    import { router } from '@inertiajs/svelte';
+    import { router, Link } from '@inertiajs/svelte';
     import { masterAuthService } from '$lib/services/master/auth.service.js';
 
     let { usuario } = $props();
@@ -75,7 +75,11 @@
 
             <div class="user-menu-divider"></div>
 
-            <button type="button" class="user-menu-item">
+            <button
+                type="button"
+                class="user-menu-item"
+                onclick={() => router.visit(route('master.profile.edit'))}
+            >
                 <i class="bi bi-person-circle"></i>
                 <span>{_("Meu perfil")}</span>
             </button>

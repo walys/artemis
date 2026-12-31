@@ -8,7 +8,7 @@ use App\Enums\Subscriptions\SubscriptionStatus;
 use App\Models\Subscriptions\CompanySubscription;
 use App\Models\Subscriptions\SubscriptionAuditLog;
 use App\Models\Users\UserMaster;
-use App\Models\User;
+use App\Models\Users\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

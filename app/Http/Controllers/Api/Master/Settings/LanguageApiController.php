@@ -17,6 +17,8 @@ class LanguageApiController extends Controller
     {
         $directories = [
             app_path('Http/Controllers'),
+            app_path('Http/Requests'),
+            app_path('Service'),
             resource_path('js/Pages'),
             resource_path('js/components'),
             resource_path('js/lib'),

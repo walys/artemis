@@ -15,11 +15,14 @@ use App\Http\Controllers\Api\Master\Plans\PlanFeaturesApiController;
 use App\Http\Controllers\Api\Master\Plans\PlanPricesApiController;
 use App\Http\Controllers\Api\Master\Subscriptions\SubscriptionApiController as MasterSubscriptionApiController;
 use App\Http\Controllers\Api\Master\Companies\CompanyBlockApiController;
+use App\Http\Controllers\Api\Master\Profile\ProfileApiController as MasterProfileApiController;
 
 // Admin
 use App\Http\Controllers\Api\Admin\Auth\RegisterApiController;
 use App\Http\Controllers\Api\Admin\Auth\LoginApiController;
 use App\Http\Controllers\Api\Admin\Subscription\SubscriptionApiController;
+use App\Http\Controllers\Api\Admin\Company\CompanyApiController;
+use App\Http\Controllers\Api\Admin\Profile\ProfileApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +49,17 @@ Route::prefix('master')->group(function () {
 
         Route::post('/logout', [MasterLoginController::class, 'destroy']);
         Route::get('/me', [MasterLoginController::class, 'me']);
+
+        // Perfil do Master (API — JSON)
+        Route::prefix('profile')
+            ->name('master.profile.api.')
+            ->group(function () {
+                Route::put('/', [MasterProfileApiController::class, 'update'])
+                    ->name('update');
+
+                Route::put('/password', [MasterProfileApiController::class, 'updatePassword'])
+                    ->name('password');
+            });
 
         // Idiomas
         Route::get('/settings/languages', [LanguageApiController::class, 'index'])
@@ -169,6 +183,29 @@ Route::prefix('admin')
 
         Route::post('/logout', [LoginApiController::class, 'destroy'])
             ->name('admin.logout');
+
+        // Admin — Perfil da Empresa
+        Route::prefix('company')
+            ->name('company.')
+            ->middleware(['company.current', 'company.not_blocked'])
+            ->group(function () {
+                Route::put('/', [CompanyApiController::class, 'update'])
+                    ->middleware('permission:laboratory_profile_update')
+                    ->name('admin.update');
+
+                Route::get('/cep/{cep}', [CompanyApiController::class, 'lookupCep'])
+                    ->name('admin.cep');
+            });
+
+        Route::prefix('profile')
+            ->name('profile.api.')
+            ->group(function () {
+                Route::put('/', [ProfileApiController::class, 'update'])
+                    ->name('update');
+
+                Route::put('/password', [ProfileApiController::class, 'updatePassword'])
+                    ->name('password');
+            });
 
         // Assinatura — ações da empresa
         Route::prefix('subscription')

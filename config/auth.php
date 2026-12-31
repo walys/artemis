@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Models\Users\User;
 use App\Models\Users\UserMaster;
 
 return [

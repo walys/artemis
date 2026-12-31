@@ -5,7 +5,7 @@ namespace App\Models\Subscriptions;
 use App\Enums\Subscriptions\AuditOrigin;
 use App\Enums\Subscriptions\SubscriptionEventType;
 use App\Models\Companies\Company;
-use App\Models\User;
+use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Users\UserMaster;

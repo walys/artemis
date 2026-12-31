@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Users;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
@@ -11,6 +11,8 @@ use App\Models\Companies\Company;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Models\Companies\CompanyUser;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Models\Users\UserSetting;
 
 class User extends Authenticatable
 {
@@ -47,5 +49,10 @@ class User extends Authenticatable
     public function companyUsers(): HasMany
     {
         return $this->hasMany(CompanyUser::class);
+    }
+
+    public function settings(): HasOne
+    {
+        return $this->hasOne(UserSetting::class, 'user_id');
     }
 }

@@ -74,6 +74,46 @@
         onchange={onChange}
         onkeyup={onKeyup}
     />
+{:else if type == "cep"}
+    <input
+        type="text"
+        class={classInput}
+        class:is-invalid={hasError}
+        class:is-valid={isValid}
+        {placeholder}
+        bind:value
+        {disabled}
+        {required}
+        use:cleave={{ delimiters: ['-'], blocks: [5, 3], numericOnly: true }}
+        onchange={onChange}
+        onkeyup={onKeyup}
+    />
+{:else if type == "password"}
+    <input
+        type="password"
+        class={classInput}
+        class:is-invalid={hasError}
+        class:is-valid={isValid}
+        {placeholder}
+        bind:value
+        {disabled}
+        {required}
+        onchange={onChange}
+        onkeyup={onKeyup}
+    />
+{:else if type == "decimal"}
+    <input
+        type="text"
+        class={classInput}
+        class:is-invalid={hasError}
+        class:is-valid={isValid}
+        {placeholder}
+        bind:value
+        {disabled}
+        {required}
+        onchange={onChange}
+        onkeyup={onKeyup}
+    />
 {:else if type == "number"}
     <input
         type={type}

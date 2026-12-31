@@ -6,7 +6,7 @@ use App\Enums\Subscriptions\AuditOrigin;
 use App\Enums\Subscriptions\SubscriptionEventType;
 use App\Models\Subscriptions\CompanySubscription;
 use App\Models\Subscriptions\SubscriptionAuditLog;
-use App\Models\User;
+use App\Models\Users\User;
 use App\Models\Users\UserMaster;
 
 class AuditService

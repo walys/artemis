@@ -2,7 +2,7 @@
 
 namespace App\Services\Admin\Registration;
 
-use App\Models\User;
+use App\Models\Users\User;
 
 class UserRegistrationService
 {

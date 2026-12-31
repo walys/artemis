@@ -9,7 +9,7 @@ use App\Models\Plans\Plan;
 use App\Models\Plans\PlanPrice;
 use App\Models\Subscriptions\CompanySubscription;
 use App\Models\Subscriptions\SubscriptionAuditLog;
-use App\Models\User;
+use App\Models\Users\User;
 use App\Models\Users\UserMaster;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;

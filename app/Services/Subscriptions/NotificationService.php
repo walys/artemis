@@ -5,7 +5,7 @@ namespace App\Services\Subscriptions;
 use App\Enums\Subscriptions\SubscriptionEventType;
 use App\Models\Subscriptions\CompanySubscription;
 use App\Models\Subscriptions\SubscriptionNotification;
-use App\Models\User;
+use App\Models\Users\User;
 use App\Models\Users\UserMaster;
 
 class NotificationService

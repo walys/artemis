@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api\Admin\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Plans\Plan;
-use App\Models\User;
+use App\Models\Users\User;
 use App\Models\Companies\Company;
 use App\Services\Admin\Registration\DocumentValidationService;
 use App\Services\Admin\Registration\RegisterService;

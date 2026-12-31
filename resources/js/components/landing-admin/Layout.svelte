@@ -59,6 +59,12 @@
             active: true,
             url: '/admin/subscription',
         },
+        {
+            title: _('Perfil da empresa'),
+            icone: 'bi-building',
+            active: true,
+            url: '/admin/company',
+        },
         // {
         //     title: _('Planos'),
         //     icone: 'bi-award-fill',

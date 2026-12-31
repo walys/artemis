@@ -8,7 +8,7 @@ use App\Enums\Subscriptions\SubscriptionEventType;
 use App\Models\Subscriptions\CompanySubscription;
 use App\Models\Subscriptions\SubscriptionAuditLog;
 use App\Models\Subscriptions\SubscriptionPayment;
-use App\Models\User;
+use App\Models\Users\User;
 use App\Models\Users\UserMaster;
 use Illuminate\Support\Facades\DB;
 

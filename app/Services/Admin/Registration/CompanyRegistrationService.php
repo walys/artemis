@@ -3,7 +3,7 @@
 namespace App\Services\Admin\Registration;
 
 use App\Models\Companies\Company;
-use App\Models\User;
+use App\Models\Users\User;
 use App\Services\Admin\Integrations\Cnpja\CnpjConsultationService;
 
 class CompanyRegistrationService

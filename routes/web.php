@@ -15,6 +15,7 @@ use App\Http\Controllers\Master\Plans\PlanDescriptionsController;
 use App\Http\Controllers\Master\Plans\PlanFeaturesController;
 use App\Http\Controllers\Master\Plans\PlanPricesController;
 use App\Http\Controllers\Master\Subscriptions\SubscriptionController as MasterSubscriptionController;
+use App\Http\Controllers\Master\Profile\ProfileController as MasterProfileController;
 
 // Admin
 use App\Http\Controllers\Admin\Auth\RegisterController;
@@ -22,6 +23,8 @@ use App\Http\Controllers\Admin\Auth\LoginController as AdminLoginController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\Blocked\BlockedController;
 use App\Http\Controllers\Admin\Subscription\SubscriptionController;
+use App\Http\Controllers\Admin\Profile\ProfileController;
+use App\Http\Controllers\Admin\Company\CompanyController;
 
 /*
 |--------------------------------------------------------------------------
@@ -55,6 +58,10 @@ Route::prefix('master')
 
             Route::get('/dashboard', [DashboardController::class, 'index'])
                 ->name('dashboard');
+
+            // Perfil do Master
+            Route::get('/profile', [MasterProfileController::class, 'edit'])
+                ->name('profile.edit');
 
             // Idiomas
             Route::get('/languages', [LanguageController::class, 'index'])
@@ -117,22 +124,31 @@ Route::prefix('admin')
                     ->name('dashboard');
             });
 
+            // Perfil do Admin (usuário da empresa)
+            Route::get('/profile', [ProfileController::class, 'edit'])
+                ->name('profile.edit');
+
+            // Perfil da Empresa (Company)
+            Route::middleware(['company.current', 'company.not_blocked'])
+                ->prefix('company')
+                ->name('company.')
+                ->group(function () {
+                    Route::get('/', [CompanyController::class, 'edit'])
+                        ->middleware('permission:laboratory_profile_view')
+                        ->name('edit');
+                });
+
             // Bloqueio (página acessível mesmo bloqueado — regra 62)
-            // company.current resolve a company (para o controller/página);
-            // NÃO aplica company.not_blocked nem subscription.accessible (evita loop).
             Route::get('/blocked', [BlockedController::class, 'index'])
                 ->middleware('company.current')
                 ->name('blocked');
 
             // Assinatura expirada (página acessível mesmo com assinatura não acessível — regra 16/22)
-            // company.current resolve a company (para o controller);
-            // NÃO aplica company.not_blocked nem subscription.accessible (evita loop).
             Route::get('/subscription/expired', [SubscriptionController::class, 'expired'])
                 ->middleware('company.current')
                 ->name('subscription.expired');
 
             // Assinatura — rotas que NÃO exigem assinatura acessível
-            // (a empresa com assinatura expirada pode ver e regularizar)
             Route::middleware(['company.current', 'company.not_blocked'])
                 ->prefix('subscription')
                 ->name('subscription.')
